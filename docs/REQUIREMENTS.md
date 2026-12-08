@@ -1,0 +1,39 @@
+# Requirements
+
+These requirements describe the completed proof of concept. See [Project scope](PROJECT.md) for boundaries and [Roadmap](ROADMAP.md) for delivery order.
+
+## Functional requirements
+
+### Chart
+
+- Display a candlestick series from synthetic OHLCV history and a volume histogram aligned to the same timestamps.
+- Support zooming and scrolling, visible time and price scales, and a crosshair.
+
+### Pattern library
+
+- Provide a searchable dropdown with a visual preview for every pattern.
+- Include Bullish Marubozu, Bearish Marubozu, Doji, Hammer, Inverted Hammer, Shooting Star, and Spinning Top.
+
+### Candle editor
+
+- Accept a candle pattern dragged from the panel onto the chart and snap it to the next time position after the historical series.
+- Let the user move the candle along the price scale, resize its body, adjust each wick independently, and switch between bullish and bearish directions.
+- Maintain alignment between the candle, its handles, and the chart scales while zooming, scrolling, or resizing the chart.
+
+### Candle controls
+
+- Display and edit Open, High, Low, and Close. Provide sliders for body size and the upper and lower wick lengths.
+- Synchronize chart edits and panel edits in both directions. Provide a reset action that restores the candle's baseline parameters.
+- Accept only finite OHLC values satisfying `Low <= min(Open, Close)` and `max(Open, Close) <= High`. Allow equal prices for Doji bodies or zero-length wicks. Give clear feedback on invalid field input and keep the last valid candle while the input is invalid.
+
+### Probability panel
+
+- Display UP, DOWN, and FLAT values supplied by demonstration data. Label the values visibly as illustrative only, with no forecast behind them.
+- Keep the panel's data input independent of its source so a future source can supply the same values with minimal UI changes.
+
+## Non-functional requirements
+
+- Preserve historical OHLCV throughout placement, dragging, editing, direction changes, and reset. The editable candle has a separate lifecycle.
+- Keep interactions responsive during chart navigation and editing. React state updates must preserve the existing chart instance and its viewport.
+- Provide accessible labels for inputs, sliders, and actions. Keep search and form controls keyboard-operable, with visible focus and field validation feedback.
+- Keep domain rules independently testable. Verify chart coordinates and gestures in a real browser before relying on them in the editor.
