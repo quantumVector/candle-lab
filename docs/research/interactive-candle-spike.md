@@ -1,0 +1,66 @@
+# TASK-002: Interactive candlestick technical spike
+
+## API research
+
+The spike uses the installed Lightweight Charts 5.3.0 and Jotai 3.1.0. The installed chart type declarations and development bundle supplement the public documentation for implementation details.
+
+| Mechanism | Approach and source |
+| --- | --- |
+| Series Primitives | Use `attachPrimitive` on the historical candlestick series, one pane view at `top` z-order, and `detachPrimitive` on cleanup. Read canonical OHLC from the store. Subscribe in `attached` and call its `requestUpdate` on state changes. The chart owns pane paints during navigation and resize. [Series Primitives](https://tradingview.github.io/lightweight-charts/docs/plugins/series-primitives) |
+| Canvas and device pixel ratio | Draw with `useMediaCoordinateSpace`, whose dimensions are CSS pixels. Fancy Canvas applies the transform to the backing bitmap. Pointer positions and handle radii are also in CSS pixels. Canvas clips the pane at its edges. [Canvas rendering target](https://tradingview.github.io/lightweight-charts/docs/plugins/canvas-rendering-target) |
+| Hit testing | Use the same geometry for rendering, primitive `hitTest`, and the pointer controller. The primitive supplies a hover ID and cursor. Read the target directly at `pointerdown` so editing does not depend on a prior hover event. Select the nearest handle before the body. [Series Primitive API](https://tradingview.github.io/lightweight-charts/docs/api/interfaces/ISeriesPrimitiveBase) |
+| Whitespace and time | Append a time-only item to the one-time historical `setData`. Use `timeToCoordinate` for drawing and the exact `timeToIndex` for autoscale visibility. Verify the corresponding `coordinateToTime` and logical index in the browser. Logical indices represent screen slots and can extend past actual data. [WhitespaceData](https://tradingview.github.io/lightweight-charts/docs/api/interfaces/WhitespaceData), [Time scale API](https://tradingview.github.io/lightweight-charts/docs/api/interfaces/ITimeScaleApi) |
+| Price and plot origin | Use the series' `priceToCoordinate` and `coordinateToPrice`. This single-pane spike starts its plot at the chart element's top-left corner because the left axis is hidden. Check pointer positions against the public `paneSize` to exclude the visible axes. [Series API](https://tradingview.github.io/lightweight-charts/docs/api/interfaces/ISeriesApi), [Chart API](https://tradingview.github.io/lightweight-charts/docs/api/interfaces/IChartApiBase) |
+| Autoscale | Return forecast bounds from the primitive when its logical slot is visible. Suspend automatic price rescaling during the drag so the same pointer delta continues to represent the same price delta. Restore the previous autoscale flag afterward. [Series Primitive API](https://tradingview.github.io/lightweight-charts/docs/api/interfaces/ISeriesPrimitiveBase), [Price scale API](https://tradingview.github.io/lightweight-charts/docs/api/interfaces/IPriceScaleApi) |
+| Pointer Events and navigation | Capture an eligible pointer on the chart host and disable `handleScroll` and `handleScale` while it owns the edit. Snapshot option values because the chart mutates the returned option object in place in 5.3.0. Restore on release, cancellation, lost capture, Escape, or window blur. The installed chart uses native Mouse and Touch Events for its gestures. Prevent the compatibility mouse start and intercept chart touch starts during editing. Set `touch-action` before the gesture starts. [Pointer Events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events), [Touch action](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/touch-action), [Scroll options](https://tradingview.github.io/lightweight-charts/docs/api/interfaces/HandleScrollOptions), [Scale options](https://tradingview.github.io/lightweight-charts/docs/api/interfaces/HandleScaleOptions) |
+| Store and lifecycle | Provide one route-local Jotai Store. The form uses hooks and the chart uses `get`, `set`, and `sub` on that store. Cancel any queued pointer frame, remove input listeners, detach the primitive, and remove the chart in the mounting effect's cleanup. [Jotai Store](https://jotai.org/docs/core/store), [Jotai Provider](https://jotai.org/docs/core/provider) |
+
+## Experiment behavior
+
+- `/spike` shows 150 deterministic daily OHLC bars plus a time-only point one day after the last bar. All historical OHLC objects are frozen and the chart loads them once.
+- The outlined forecast displays the Open and Close handles to the left and right. The High and Low handles spread apart horizontally when their prices are close. The body translates all four prices by the same amount. Each handle edits one price. High and Low stop at the body and Open and Close can cross each other inside the wick range. Equal Open and Close display Doji.
+- Field inputs keep a temporary text draft. They validate and commit when the user presses Enter or leaves the input. A rejected input restores the previous price and displays validation feedback. Both edit paths snap prices to a 0.25 step; prices must be representable as safe integer ticks.
+- The chart controller batches pointer moves in one animation frame and applies the final position on pointer release. Release outside the plot commits the edit through pointer capture. Escape, pointer cancellation, lost capture, and blur restore the candle from the start of the gesture.
+- Chart navigation resumes with its previous settings. Resuming autoscale can move the edited candle on screen as the visible price range adjusts. Manual price scaling uses the selected range. Next.js can preserve the local form state across client navigation while the chart effect tears down and recreates the canvas. Reloading the page creates a fresh store.
+
+## Browser evidence
+
+The experiment ran in Next.js development mode on macOS in Chrome 158.0.8127.108 using the available Playwright runtime. Browser checks drove pointer, wheel, keyboard, and viewport events on the actual route. A second run probed the chart's public API and observed canvas drawing calls. The high-density run used Chrome's device scale flag and measured a 1,716-pixel backing bitmap for an 858 CSS-pixel canvas. Chrome touch emulation exercised an edit, a touch cancellation with rollback, and normal plot panning afterward.
+
+| # | Scenario | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | Graph renders | PASS | Historical candles, price and time axes, and the outlined forecast rendered in Chrome. |
+| 2 | Forecast follows history | PASS | Last historical index 149, forecast index 150. The next timestamp round-tripped through the time scale and resolved to one bar spacing after the last historical candle. `dataByIndex(150)` returned null. |
+| 3 | Move the entire candle | PASS | Mouse drag shifted all four prices by the same number of quarter ticks and kept the time coordinate. |
+| 4 | Edit OHLC independently | PASS | Dragging each of the four handles changed only its own field. Field edits exercised Bullish, Bearish, and Doji. |
+| 5 | Two-way synchronization | PASS | Mouse edits updated the price inputs. A valid field edit moved its handle, snapped to 0.25, and preserved the canvas instance. Empty or invalid OHLC input preserved the last valid candle. |
+| 6 | Price and time anchors survive zoom | PASS | Wheel zoom and price axis drag changed scale. The outline matched the API coordinates and the price/time conversions round-tripped. |
+| 7 | Price and time anchors survive pan | PASS | Plot drag moved the forecast on screen while preserving its timestamp and prices. |
+| 8 | Edit blocks competing navigation | PASS | During a candle drag with horizontal movement and wheel input, the time coordinate stayed fixed. |
+| 9 | Release restores navigation | PASS | Native wheel zoom and plot pan worked afterward; release outside the plot also committed the edit. |
+| 10 | Cancellation recovers | PASS | Escape, a dispatched pointer cancellation, browser capture release, and a dispatched window blur rolled back the edit. Native wheel zoom worked afterward. |
+| 11 | Resize preserves positioning | PASS | The browser rendered and edited the resized chart; the 2x backing buffer matched price and time coordinates. |
+| 12 | History is preserved | PASS | Compared every OHLC entry from `series.data()` before and after browser edits and navigation. The forecast slot still had no OHLC entry. |
+| 13 | No browser console errors | PASS | Checked console errors and uncaught page errors on the interaction path, route navigation, and reload. |
+| 14 | ESLint and TypeScript | PASS | `pnpm run lint`, `pnpm exec next typegen`, and `pnpm exec tsc --noEmit` exited successfully. |
+
+## Confirmed findings and constraints
+
+- One Series Primitive and one Jotai Store support the experiment, including chart-to-form and form-to-chart edits. Development Strict Mode ran chart cleanup before replaying the mount effect.
+- Whitespace alone cannot autoscale a forecast price. It contributes a horizontal time coordinate. The forecast bounds come from the primitive's `autoscaleInfo`. In the browser, a forecast High of 140 extended the autoscale range as long as the slot was visible. Scrolling the forecast out of the plot clipped its rendering and removed that price from autoscale.
+- The primitive's hit-test API supplies hover information and a cursor. Pointer capture, cancellation, and gesture state require the browser event controller. The controller calls the same hit test at pointer down.
+- There is one pane and the left price axis is hidden. Revisit the pointer origin and clipping when introducing a left axis, multiple panes, or a volume series. Fixed-size handle targets can overlap neighboring history at narrow bar spacings. The spike disables inertial touch scrolling and browser-level gestures over the plot. Physical touch devices, pen, multi-touch behavior, and other browser engines are **NOT VERIFIED**.
+
+## Production build
+
+- Local macOS terminal — **PASS**, reported by the user. `pnpm run build` completed TypeScript checks and static generation and included the `/spike` route.
+- Earlier attempts in the managed agent environment — **FAIL**. The starter's Geist font fetch failed in the sandbox. Escalated attempts reached the existing Turbopack Tailwind loader, whose subprocess was denied permission to bind an internal port. The development route rendered successfully in that environment.
+
+## Reproduce manually
+
+1. Run `pnpm run dev` and open [`/spike`](http://localhost:3000/spike).
+2. Find the outlined candle one bar beyond history. Drag its body vertically, then use the O/H/L/C handles. Observe the four fields during editing.
+3. Set Close equal to Open and press Enter to see Doji. Set Close below Open without crossing Low to see Bearish. Try setting High below the body and check the validation message and retained value.
+4. Zoom with the mouse wheel, drag the empty plot to pan, and resize the browser. Begin a candle drag and move the pointer sideways. Release outside the chart, then try normal pan and zoom. Repeat and press Escape to check rollback.
+
+After review, carry the verified time-slot and scale approach into the chart foundation. Recheck it against the planned volume series and use the results to choose gesture and autoscale policies for the production editor.
