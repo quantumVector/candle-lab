@@ -1,6 +1,6 @@
 # Preliminary architecture
 
-The repository currently contains the Next.js starter. This document describes the proposed application structure. The [decision log](DECISIONS.md) records which choices are accepted, and the [Technical Spike](ROADMAP.md#2-technical-spike) will test the chart integration.
+The repository contains the Next.js starter and the isolated TASK-002 route at `/spike`. This document describes the proposed application structure. The [decision log](DECISIONS.md) records the accepted choices and the [spike report](research/interactive-candle-spike.md) records the experiment and its evidence.
 
 ## Responsibilities
 
@@ -22,14 +22,13 @@ The control panel uses the same store and update rules as chart gestures. React 
 
 Initialize the chart after mounting the client container. Keep its instance and historical series stable across editor updates. Update forecast rendering from the relevant store changes. Release chart resources, event listeners, and store subscriptions on unmount.
 
-## Candidates and risks
+## Spike integration and remaining risks
 
 | Question | Risk or trade-off to investigate |
 | --- | --- |
-| Can a Series Primitive render the editable candle and its handles? | Test draw order, hit detection, device pixel ratio, clipping at pane edges, and refresh behavior during gesture updates. A separate Canvas overlay is a fallback if a primitive cannot meet the interaction requirements. |
-| Can whitespace data reserve the next time slot? | Verify that the timestamp resolves to a chart coordinate at the expected position without creating a historical candle or volume bar. Test viewport behavior when the slot scrolls out of view and its effect on time and price autoscaling. |
-| Can Pointer Events coexist with chart navigation? | Test mouse and available touch input, pointer capture, gesture cancellation, and recovery of chart scrolling and zooming after a drag. |
-| Does the coordinate mapping stay accurate? | Check chart-relative pointer offsets and price/time conversions after panning, zooming, resizing, and changes to the visible price range. |
-| Can the chart subscribe to the editor store without disturbing React or viewport state? | Verify chart-to-form and form-to-chart edits, redraws, and cleanup after remount. |
+| Forecast rendering | The spike attaches a top-layer Series Primitive to the historical candle series. Its canvas renderer and hit test share CSS-pixel geometry. Keep a separate canvas overlay as a fallback candidate if later layouts exceed the primitive's capabilities. |
+| Time and price mapping | A trailing whitespace entry reserves the next slot. The primitive maps the timestamp and OHLC through the chart scales. Drawing, hit testing, and autoscale use the same horizontal intersection between the forecast footprint and the plot. The intersection uses CSS pixels and can be computed before price coordinates. Recheck this behavior with the eventual volume series and pane layout. |
+| Pointer ownership | A captured pointer owns the drag until completion or cancellation. A field commit cancels the drag and rolls back its preview before validating the field against the restored OHLC. A geometry change also cancels the drag. The controller discards queued gesture work and restores the previous navigation and autoscale settings. Verify device-specific and multi-touch behavior before settling the production gesture policy. |
+| Store and lifecycle | The route uses one Jotai store. The primitive subscribes directly to OHLC and the chart stays outside the React subscription. Cleanup runs with the client effect. The chart can be recreated independently of the store if Next.js retains route state. |
 
-Open editor details include the reset baseline, value precision, drag limits, and Doji direction semantics. Resolve them before finalizing the associated behavior and tests.
+The spike uses a 0.25 price step and derives Doji from equal Open and Close. The reset baseline, production price bounds, plot origin with multiple panes or a left axis, and the final autoscale policy remain open.
