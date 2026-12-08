@@ -3,8 +3,8 @@
 | Stage | Outcome |
 | --- | --- |
 | 1. TASK-001, project context | Review the starter and dependencies. Establish project scope, requirements, architecture, decisions, agent rules, and current status. |
-| 2. Technical Spike | Validate the chart integration candidates and record the evidence and decisions before implementing the editor. |
-| 3. Chart foundation | Add synthetic OHLCV history, candles, volumes, scales, crosshair, and navigation. |
+| 2. TASK-002, Technical Spike | Completed. REVIEW-002-R2 approved the spike and the three TASK-002-FIX-01 fixes. |
+| 3. TASK-003, chart foundation | Implemented. Synthetic OHLCV, candles, volume, navigation, and the forecast time slot are ready for independent review. |
 | 4. Candle editing | Add the searchable pattern picker, validated editor model, chart gestures, synchronized controls, and reset. Cover domain behavior with Vitest. |
 | 5. Demo validation and release | Add the labeled probability panel, verify critical browser flows with Playwright, and prepare the demo for Vercel. |
 
@@ -20,3 +20,7 @@ Use the installed chart and editor-state libraries and a small synthetic fixture
 | Store and lifecycle | Update the Jotai store from the chart and the OHLC fields, verify that both views reflect the same valid OHLC, and confirm unchanged history and a stable chart instance. Remount and check that resources and listeners are cleaned up. |
 
 Record the environment, steps to reproduce, observed results, and unresolved issues. Update [Decisions](DECISIONS.md), [Architecture](ARCHITECTURE.md), and [Status](STATUS.md). The spike is complete when each candidate has an evidence-backed decision or a documented blocker with a specific follow-up. Resolve blockers that affect the chart foundation before implementing the affected behavior.
+
+## 3. Chart foundation
+
+The main route displays 500 deterministic one-minute bars, an aligned volume histogram, and the OHLCV readout. Reset returns to the latest 80 bars and applies price autoscaling. The next minute is reserved for later editor work. See the [compatibility report](research/volume-primitive-compatibility.md) for the isolated check of the spike primitive with volume. The next milestone is independent review of TASK-003. Candle editing starts after approval.

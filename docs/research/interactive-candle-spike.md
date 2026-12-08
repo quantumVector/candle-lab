@@ -65,6 +65,14 @@ The autoscale callback's logical range is measured in bars. It does not capture 
 
 The repeated regression covered all 14 original checks across the Chrome runs. Rendering passed at DPR 1 and 2. The 2x run measured a 1,684-pixel backing bitmap for an 842 CSS-pixel plot. Sequential drags, Escape, pointercancel, lost capture, release outside the plot, window blur, and touch emulation passed. Both resize observers disconnected on route cleanup and Strict Mode remounting. The history comparison matched all 150 OHLC records.
 
+## REVIEW-002-R2
+
+The independent re-review returned **APPROVED**. It confirmed all three fixes and passed the 14 original checks, Strict Mode cleanup, lint, type generation, TypeScript, and the production build. The reviewed fixes were subsequently merged in `ace7aaa`.
+
+- Partial forecasts drew, received hits, and contributed to autoscale at both edges at 0.5, 12, and 120 CSS pixels per bar. At 31.5 CSS pixels past the edge they were fully clipped and omitted from hit testing and autoscale. The review added later bars in a separate session to reach the left edge.
+- The review reproduced a non-blocking limitation with long price labels. At `High = 10^15`, the right scale grew from 76 to 158 CSS pixels. In the left-edge probe, the narrower pane moved the forecast out of view. Rendering and the forecast's contribution to autoscale stopped and the geometry stabilized in the observed cases.
+- Chrome emulated single and double touch. Physical touch, multi-touch devices, pen, other browser engines, and long-running memory profiling remained **NOT VERIFIED**. Volume and multiple panes were outside the review. TASK-003 covers [volume in a single pane](volume-primitive-compatibility.md).
+
 ## Production build
 
 - TASK-002-FIX-01 — **PASS**. `pnpm run build` compiled and passed its TypeScript check and static generation. Next.js reported `/spike` as statically prerendered.
