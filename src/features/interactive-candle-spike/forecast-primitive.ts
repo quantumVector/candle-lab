@@ -9,7 +9,11 @@ import { candleDirection, type DragTarget, type PriceField } from "./candle";
 import { candleAtom, type EditorStore } from "./editor-store";
 import { forecastTime } from "./history";
 
-const HANDLE_RADIUS = 8;
+const HANDLE_RADIUS = 7;
+const BODY_HANDLE_OFFSET = 24;
+const SPLIT_WICK_OFFSET = 9;
+const WICK_SPLIT_THRESHOLD = 16;
+const STROKE_WIDTH = 1.5;
 const COLORS = { Bullish: "#0b7666", Bearish: "#b43249", Doji: "#5955a4" };
 
 export class ForecastPrimitive implements ISeriesPrimitive, IPrimitivePaneRenderer {
@@ -36,40 +40,54 @@ export class ForecastPrimitive implements ISeriesPrimitive, IPrimitivePaneRender
     return this.views;
   }
 
-  autoscaleInfo(start: number, end: number) {
-    const index = this.attachment?.chart.timeScale().timeToIndex(forecastTime);
-    if (index == null || index < start || index > end) return null;
+  autoscaleInfo() {
+    if (!this.horizontalGeometry()) return null;
 
     const { high, low } = this.store.get(candleAtom);
     return { priceRange: { minValue: low, maxValue: high } };
   }
 
-  private geometry() {
+  private horizontalGeometry() {
     if (!this.attachment) return null;
 
-    const { chart, series } = this.attachment;
-    const candle = this.store.get(candleAtom);
+    const { chart } = this.attachment;
     const timeScale = chart.timeScale();
     const x = timeScale.timeToCoordinate(forecastTime);
+    const { width, height } = chart.paneSize();
+    if (x === null || width <= 0) return null;
+
+    const halfWidth = Math.max(3, Math.min(10, timeScale.options().barSpacing * 0.36));
+    const handleReach = Math.max(BODY_HANDLE_OFFSET, SPLIT_WICK_OFFSET) + HANDLE_RADIUS;
+    const reach = Math.max(halfWidth + STROKE_WIDTH / 2, handleReach);
+    if (x + reach <= 0 || x - reach >= width) return null;
+
+    return { x, halfWidth, paneWidth: width, paneHeight: height };
+  }
+
+  private geometry() {
+    const horizontal = this.horizontalGeometry();
+    if (!horizontal || !this.attachment) return null;
+
+    const { series } = this.attachment;
+    const candle = this.store.get(candleAtom);
+    const { x } = horizontal;
     const open = series.priceToCoordinate(candle.open);
     const close = series.priceToCoordinate(candle.close);
     const high = series.priceToCoordinate(candle.high);
     const low = series.priceToCoordinate(candle.low);
 
-    if (x === null || open === null || close === null || high === null || low === null) return null;
+    if (open === null || close === null || high === null || low === null) return null;
 
-    const barSpacing = timeScale.options().barSpacing;
-    const halfWidth = Math.max(3, Math.min(10, barSpacing * 0.36));
-    const wickOffset = low - high < 2 * HANDLE_RADIUS ? HANDLE_RADIUS + 1 : 0;
+    const wickOffset = low - high < WICK_SPLIT_THRESHOLD ? SPLIT_WICK_OFFSET : 0;
     const handles: { field: PriceField; label: string; x: number; y: number }[] = [
-      { field: "open", label: "O", x: x - 24, y: open },
-      { field: "close", label: "C", x: x + 24, y: close },
+      { field: "open", label: "O", x: x - BODY_HANDLE_OFFSET, y: open },
+      { field: "close", label: "C", x: x + BODY_HANDLE_OFFSET, y: close },
       { field: "high", label: "H", x: x - wickOffset, y: high },
       { field: "low", label: "L", x: x + wickOffset, y: low },
     ];
 
     return {
-      x, high, low, handles, halfWidth,
+      ...horizontal, high, low, handles,
       top: Math.min(open, close),
       height: Math.max(2, Math.abs(close - open)),
       color: COLORS[candleDirection(candle)],
@@ -78,7 +96,7 @@ export class ForecastPrimitive implements ISeriesPrimitive, IPrimitivePaneRender
 
   hitTest(x: number, y: number): (PrimitiveHoveredItem & { externalId: DragTarget }) | null {
     const geometry = this.geometry();
-    if (!geometry) return null;
+    if (!geometry || x < 0 || x >= geometry.paneWidth || y < 0 || y >= geometry.paneHeight) return null;
 
     let nearest = HANDLE_RADIUS;
     let target: DragTarget | null = null;
@@ -102,10 +120,11 @@ export class ForecastPrimitive implements ISeriesPrimitive, IPrimitivePaneRender
       };
     }
 
+    const halfStroke = STROKE_WIDTH / 2;
     if (
-      Math.abs(x - geometry.x) <= geometry.halfWidth + 3 &&
-      y >= geometry.top - 2 &&
-      y <= geometry.top + geometry.height + 2
+      Math.abs(x - geometry.x) <= geometry.halfWidth + halfStroke &&
+      y >= geometry.top - halfStroke &&
+      y <= geometry.top + geometry.height + halfStroke
     ) {
       return { externalId: "body", zOrder: "top", cursorStyle: "grab" };
     }
@@ -118,12 +137,9 @@ export class ForecastPrimitive implements ISeriesPrimitive, IPrimitivePaneRender
     if (!geometry) return;
 
     const { x, high, low, handles, halfWidth, top, height, color } = geometry;
-    target.useMediaCoordinateSpace(({ context, mediaSize }) => {
-      const reach = 24 + HANDLE_RADIUS;
-      if (x + reach < 0 || x - reach > mediaSize.width) return;
-
+    target.useMediaCoordinateSpace(({ context }) => {
       context.strokeStyle = color;
-      context.lineWidth = 1.5;
+      context.lineWidth = STROKE_WIDTH;
       context.beginPath();
       context.moveTo(x, high);
       context.lineTo(x, low);
@@ -143,7 +159,7 @@ export class ForecastPrimitive implements ISeriesPrimitive, IPrimitivePaneRender
       for (const handle of handles) {
         context.fillStyle = color;
         context.beginPath();
-        context.arc(handle.x, handle.y, 7, 0, 2 * Math.PI);
+        context.arc(handle.x, handle.y, HANDLE_RADIUS, 0, 2 * Math.PI);
         context.fill();
         context.fillStyle = "#fff";
         context.fillText(handle.label, handle.x, handle.y);

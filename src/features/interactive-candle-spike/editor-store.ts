@@ -9,8 +9,11 @@ type Edit =
 
 const canonicalCandle = atom(initialCandle);
 export const candleAtom = atom((get) => get(canonicalCandle));
+export const cancelChartDragAtom = atom<(() => void) | null>(null);
 
 export const editCandleAtom = atom(null, (get, set, edit: Edit): boolean => {
+  if (edit.type === "field") get(cancelChartDragAtom)?.();
+
   const current = get(canonicalCandle);
   let next: Candle | null;
 

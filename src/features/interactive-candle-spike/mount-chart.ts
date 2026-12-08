@@ -1,6 +1,6 @@
 import { CandlestickSeries, createChart, type IChartApi, type ISeriesApi } from "lightweight-charts";
 import { PRICE_STEP, type Candle, type DragTarget } from "./candle";
-import { candleAtom, editCandleAtom, type EditorStore } from "./editor-store";
+import { cancelChartDragAtom, candleAtom, editCandleAtom, type EditorStore } from "./editor-store";
 import { ForecastPrimitive } from "./forecast-primitive";
 import { forecastTime, historicalBars } from "./history";
 
@@ -8,6 +8,8 @@ export function mountChart(host: HTMLDivElement, store: EditorStore): () => void
   const chart = createChart(host, {
     autoSize: true,
     leftPriceScale: { visible: false },
+    // Leave room for forecast labels so an extra digit does not move the pane edge.
+    rightPriceScale: { minimumWidth: 76 },
     timeScale: { rightOffsetPixels: 56, barSpacing: 12 },
     kineticScroll: { touch: false },
   });
@@ -27,11 +29,21 @@ export function mountChart(host: HTMLDivElement, store: EditorStore): () => void
   };
 }
 
+type PlotGeometry = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  hostWidth: number;
+  hostHeight: number;
+};
+
 type Drag = {
   pointerId: number;
   start: Candle;
   target: DragTarget;
   startPrice: number;
+  geometry: PlotGeometry;
   clientY: number;
   restore: () => void;
 };
@@ -44,14 +56,29 @@ function bindPointerEditor(
   store: EditorStore,
 ): () => void {
   const priceScale = series.priceScale();
+  const timeScale = chart.timeScale();
   const chartElement = chart.chartElement();
   const listeners = new AbortController();
   const { signal } = listeners;
   let drag: Drag | null = null;
   let frame: number | null = null;
 
+  function readGeometry(): PlotGeometry {
+    const { width, height } = chart.paneSize();
+    const { left, top } = chartElement.getBoundingClientRect();
+    const hostBounds = host.getBoundingClientRect();
+    return { left, top, width, height, hostWidth: hostBounds.width, hostHeight: hostBounds.height };
+  }
+
+  function geometryChanged(start: PlotGeometry): boolean {
+    const current = readGeometry();
+    return start.left !== current.left || start.top !== current.top ||
+      start.width !== current.width || start.height !== current.height ||
+      start.hostWidth !== current.hostWidth || start.hostHeight !== current.hostHeight;
+  }
+
   function update(active: Drag) {
-    const y = active.clientY - chartElement.getBoundingClientRect().top;
+    const y = active.clientY - active.geometry.top;
     const price = series.coordinateToPrice(y);
     if (price === null) return;
 
@@ -63,7 +90,7 @@ function bindPointerEditor(
     });
   }
 
-  function finish(commit: boolean, clientY?: number) {
+  function finish(clientY?: number) {
     if (!drag) return;
     const active = drag;
     drag = null;
@@ -73,7 +100,7 @@ function bindPointerEditor(
       frame = null;
     }
 
-    if (commit && clientY !== undefined) {
+    if (clientY !== undefined && !geometryChanged(active.geometry)) {
       active.clientY = clientY;
       update(active);
     } else {
@@ -86,6 +113,14 @@ function bindPointerEditor(
     }
   }
 
+  function cancelDrag() {
+    finish();
+  }
+
+  function onSizeChange() {
+    if (drag && geometryChanged(drag.geometry)) cancelDrag();
+  }
+
   function onPointerDown(event: PointerEvent) {
     if (drag) {
       event.preventDefault();
@@ -95,10 +130,10 @@ function bindPointerEditor(
 
     if (!event.isPrimary || event.button !== 0) return;
 
-    const bounds = chartElement.getBoundingClientRect();
-    const x = event.clientX - bounds.left;
-    const y = event.clientY - bounds.top;
-    const { width, height } = chart.paneSize();
+    const geometry = readGeometry();
+    const { left, top, width, height } = geometry;
+    const x = event.clientX - left;
+    const y = event.clientY - top;
     if (x < 0 || x >= width || y < 0 || y >= height) return;
 
     const target = forecast.hitTest(x, y)?.externalId;
@@ -121,6 +156,7 @@ function bindPointerEditor(
       start: store.get(candleAtom),
       target,
       startPrice,
+      geometry,
       clientY: event.clientY,
       restore: () => {
         priceScale.setAutoScale(autoScale);
@@ -133,24 +169,32 @@ function bindPointerEditor(
   }
 
   function onPointerMove(event: PointerEvent) {
-    if (drag?.pointerId !== event.pointerId) return;
-    drag.clientY = event.clientY;
+    const active = drag;
+    if (active?.pointerId !== event.pointerId) return;
+    active.clientY = event.clientY;
 
     if (frame === null) {
       frame = requestAnimationFrame(() => {
+        if (drag !== active) return;
         frame = null;
-        if (drag) update(drag);
+        if (geometryChanged(active.geometry)) cancelDrag();
+        else update(active);
       });
     }
   }
 
   function onPointerUp(event: PointerEvent) {
-    if (drag?.pointerId === event.pointerId) finish(true, event.clientY);
+    if (drag?.pointerId === event.pointerId) finish(event.clientY);
   }
 
   function onPointerCancel(event: PointerEvent) {
-    if (drag?.pointerId === event.pointerId) finish(false);
+    if (drag?.pointerId === event.pointerId) cancelDrag();
   }
+
+  store.set(cancelChartDragAtom, () => cancelDrag);
+  const resizeObserver = new ResizeObserver(onSizeChange);
+  resizeObserver.observe(host);
+  timeScale.subscribeSizeChange(onSizeChange);
 
   host.addEventListener("pointerdown", onPointerDown, { capture: true, signal });
   host.addEventListener("pointermove", onPointerMove, { signal });
@@ -166,16 +210,19 @@ function bindPointerEditor(
       event.stopPropagation();
     }
   }, { capture: true, passive: false, signal });
-  window.addEventListener("blur", () => finish(false), { signal });
+  window.addEventListener("blur", cancelDrag, { signal });
   window.addEventListener("keydown", (event) => {
     if (drag && event.key === "Escape") {
       event.preventDefault();
-      finish(false);
+      cancelDrag();
     }
   }, { signal });
 
   return () => {
     listeners.abort();
-    finish(false);
+    resizeObserver.disconnect();
+    timeScale.unsubscribeSizeChange(onSizeChange);
+    store.set(cancelChartDragAtom, null);
+    cancelDrag();
   };
 }
