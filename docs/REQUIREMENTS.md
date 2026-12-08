@@ -8,6 +8,8 @@ These requirements describe the completed proof of concept. See [Project scope](
 
 - Display a candlestick series from synthetic OHLCV history and a volume histogram aligned to the same timestamps.
 - Support zooming and scrolling, visible time and price scales, and a crosshair.
+- Label the history as synthetic. Display the instrument, timeframe, and the OHLCV of the historical bar under the crosshair. Show the latest historical bar when the crosshair leaves history.
+- Keep candle price scaling independent of volume. Reserve the next minute without a candle or volume value, and provide a control that restores the initial time range and automatic price scaling.
 
 ### Pattern library
 
