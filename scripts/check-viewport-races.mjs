@@ -198,9 +198,18 @@ async function runSequence(browser, dpr, [id, setup, actions, result]) {
     for (const action of actions) {
       if (action === "unmount") {
         await page.waitForFunction(() => window.viewportGate.held.size > 0, null, { polling: 10 });
-        await page.evaluate(() => window.next.router.push("/spike"));
+        // The destination chart can schedule its own frame before the check.
+        const framesBeforeNavigation = await page.evaluate(() => {
+          const frames = [...window.viewportGate.held.keys()];
+          window.next.router.push("/spike");
+          return frames;
+        });
+        assert.ok(framesBeforeNavigation.length > 0);
         await page.waitForFunction(() => window.viewportGate.current.removed, null, { polling: 10 });
-        assert.equal(await page.evaluate(() => window.viewportGate.held.size), 0);
+        assert.deepEqual(await page.evaluate(
+          frames => frames.filter(id => window.viewportGate.held.has(id)),
+          framesBeforeNavigation,
+        ), []);
         const writeCount = () => page.evaluate(() => window.viewportGate.current.writes.length);
         const writes = await writeCount();
         await page.evaluate(() => window.viewportGate.resume());

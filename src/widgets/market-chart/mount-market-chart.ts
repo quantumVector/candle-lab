@@ -9,13 +9,15 @@ import {
   type Time,
   type UTCTimestamp,
 } from "lightweight-charts";
+import type { Store } from "jotai/vanilla";
 import { BAR_SECONDS, PRICE_STEP, type MarketBar } from "@/entities/market/model/history";
+import { FORECAST_REACH, ForecastPrimitive } from "@/features/candle-editor/chart/forecast-primitive";
+import { bindPointerEditor } from "@/features/candle-editor/chart/pointer-controller";
 
 const UP = "#33c49b";
 const DOWN = "#f47180";
 const INITIAL_BAR_COUNT = 80;
-// The spike's furthest edit handle reaches 31 CSS pixels from the candle center.
-const FORECAST_GUTTER = 40;
+const FORECAST_GUTTER = FORECAST_REACH + 9;
 const RANGE_EPSILON = 1e-6;
 
 type MarketChartHandle = {
@@ -42,6 +44,7 @@ export function mountMarketChart(
   host: HTMLDivElement,
   history: readonly MarketBar[],
   onBarChange: (bar: MarketBar) => void,
+  store: Store,
 ): MarketChartHandle {
   const latest = history.at(-1);
   if (!latest) throw new RangeError("The market chart requires historical bars.");
@@ -92,6 +95,7 @@ export function mountMarketChart(
     priceFormat: { type: "price", precision: 2, minMove: PRICE_STEP },
   });
 
+  const forecastTime = (latest.time + BAR_SECONDS) as UTCTimestamp;
   const byTime = new Map(history.map((bar) => [bar.time, bar]));
   candles.setData([
     ...history.map(({ time, open, high, low, close }) => ({
@@ -101,13 +105,17 @@ export function mountMarketChart(
       low,
       close,
     })),
-    { time: (latest.time + BAR_SECONDS) as UTCTimestamp },
+    { time: forecastTime },
   ]);
   volume.setData(history.map(({ time, open, close, volume }) => ({
     time: time as UTCTimestamp,
     value: volume,
     color: close >= open ? "#33c49b80" : "#f4718080",
   })));
+
+  const forecast = new ForecastPrimitive(store, forecastTime);
+  candles.attachPrimitive(forecast);
+  const editor = bindPointerEditor(host, chart, candles, forecast, store);
 
   let selected = latest;
   const onCrosshairMove = ({ time, point }: MouseEventParams<Time>) => {
@@ -200,6 +208,7 @@ export function mountMarketChart(
   }
 
   function resetView() {
+    editor.cancel();
     resizedView = null;
     setDefaultRange(chart.paneSize().width);
     candles.priceScale().setAutoScale(true);
@@ -214,11 +223,13 @@ export function mountMarketChart(
   return {
     resetView,
     dispose() {
+      editor.dispose();
       resizedView = null;
       clearPendingRange();
       timeScale.unsubscribeSizeChange(onPlotSizeChange);
       timeScale.unsubscribeVisibleLogicalRangeChange(onLogicalRangeChange);
       chart.unsubscribeCrosshairMove(onCrosshairMove);
+      candles.detachPrimitive(forecast);
       chart.remove();
     },
   };

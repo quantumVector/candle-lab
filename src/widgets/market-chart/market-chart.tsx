@@ -1,11 +1,15 @@
 "use client";
 
+import { Provider } from "jotai";
 import { RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { generateMarketHistory, type MarketBar } from "@/entities/market/model/history";
+import { generateMarketHistory, PRICE_STEP, type MarketBar } from "@/entities/market/model/history";
+import { createEditorStore } from "@/features/candle-editor/model/editor-store";
+import { CandleControls } from "@/features/candle-editor/ui/candle-controls";
 import { mountMarketChart } from "./mount-market-chart";
 
 const HISTORY = generateMarketHistory();
+const LATEST = HISTORY[HISTORY.length - 1];
 const FIELDS = [
   ["Open", "open"],
   ["High", "high"],
@@ -19,18 +23,24 @@ const volumeFormat = new Intl.NumberFormat("en-US");
 export function MarketChart() {
   const host = useRef<HTMLDivElement>(null);
   const chart = useRef<ReturnType<typeof mountMarketChart> | null>(null);
-  const [activeBar, setActiveBar] = useState<MarketBar>(() => HISTORY[HISTORY.length - 1]);
+  const [activeBar, setActiveBar] = useState<MarketBar>(LATEST);
+  const [store] = useState(() => createEditorStore({
+    open: LATEST.close,
+    high: LATEST.close + 8 * PRICE_STEP,
+    low: LATEST.close - 4 * PRICE_STEP,
+    close: LATEST.close + 4 * PRICE_STEP,
+  }));
 
   useEffect(() => {
     if (!host.current) return;
 
-    const mounted = mountMarketChart(host.current, HISTORY, setActiveBar);
+    const mounted = mountMarketChart(host.current, HISTORY, setActiveBar, store);
     chart.current = mounted;
     return () => {
       chart.current = null;
       mounted.dispose();
     };
-  }, []);
+  }, [store]);
 
   return (
     <section
@@ -88,6 +98,10 @@ export function MarketChart() {
           TradingView Lightweight Charts™ · Copyright (c) 2025 TradingView, Inc.
         </a>
       </footer>
+
+      <Provider store={store}>
+        <CandleControls />
+      </Provider>
     </section>
   );
 }
