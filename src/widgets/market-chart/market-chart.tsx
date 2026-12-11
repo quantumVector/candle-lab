@@ -3,9 +3,13 @@
 import { Provider } from "jotai";
 import { RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { createPatternCandle, type Pattern } from "@/entities/candle-pattern/model/patterns";
+import type { ForecastCandle } from "@/entities/forecast-candle/model/candle";
 import { generateMarketHistory, PRICE_STEP, type MarketBar } from "@/entities/market/model/history";
-import { createEditorStore } from "@/features/candle-editor/model/editor-store";
+import { committedOpenAtom, createEditorStore, editCandleAtom } from "@/features/candle-editor/model/editor-store";
 import { CandleControls } from "@/features/candle-editor/ui/candle-controls";
+import { PatternDragPreview, PatternPicker } from "@/features/pattern-library/ui/pattern-picker";
+import { usePatternDrag } from "@/features/pattern-library/ui/use-pattern-drag";
 import { mountMarketChart } from "./mount-market-chart";
 
 const HISTORY = generateMarketHistory();
@@ -24,12 +28,31 @@ export function MarketChart() {
   const host = useRef<HTMLDivElement>(null);
   const chart = useRef<ReturnType<typeof mountMarketChart> | null>(null);
   const [activeBar, setActiveBar] = useState<MarketBar>(LATEST);
+  const [selectedPattern, setSelectedPattern] = useState<Pattern | null>(null);
+  const [patternError, setPatternError] = useState("");
   const [store] = useState(() => createEditorStore({
     open: LATEST.close,
     high: LATEST.close + 8 * PRICE_STEP,
     low: LATEST.close - 4 * PRICE_STEP,
     close: LATEST.close + 4 * PRICE_STEP,
   }));
+
+  function applyPattern(candle: ForecastCandle) {
+    store.set(editCandleAtom, { type: "apply", candle });
+    setPatternError("");
+  }
+
+  function applySelectedPattern(pattern: Pattern) {
+    const open = store.get(committedOpenAtom);
+    const candle = open === null ? null : createPatternCandle(pattern.id, open);
+    if (candle) applyPattern(candle);
+    else setPatternError("This pattern exceeds the supported price range at the current Open.");
+  }
+
+  const patternDrag = usePatternDrag(
+    (x, y) => chart.current?.patternDropTargetAt(x, y) ?? null,
+    applyPattern,
+  );
 
   useEffect(() => {
     if (!host.current) return;
@@ -57,7 +80,10 @@ export function MarketChart() {
           </div>
           <button
             type="button"
-            onClick={() => chart.current?.resetView()}
+            onClick={() => {
+              patternDrag.cancel();
+              chart.current?.resetView();
+            }}
             className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-slate-700 px-2.5 text-xs font-medium text-slate-200 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 sm:text-sm"
           >
             <RotateCcw size={14} aria-hidden="true" />
@@ -75,6 +101,19 @@ export function MarketChart() {
           ))}
         </dl>
       </div>
+
+      <PatternPicker
+        selected={selectedPattern}
+        onSelect={(pattern) => {
+          patternDrag.cancel();
+          setSelectedPattern(pattern);
+          setPatternError("");
+        }}
+        onApply={applySelectedPattern}
+        drag={patternDrag}
+        error={patternError}
+      />
+      {patternDrag.preview && <PatternDragPreview preview={patternDrag.preview} />}
 
       <div
         ref={host}

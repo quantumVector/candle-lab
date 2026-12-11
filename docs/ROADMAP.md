@@ -5,7 +5,7 @@
 | 1. TASK-001, project context | Review the starter and dependencies. Establish project scope, requirements, architecture, decisions, agent rules, and current status. |
 | 2. TASK-002, Technical Spike | Completed. REVIEW-002-R2 approved the spike and the three TASK-002-FIX-01 fixes. |
 | 3. TASK-003, chart foundation | Completed. REVIEW-003-R5 approved the chart foundation and the viewport fixes. |
-| 4. Candle editing | TASK-004 domain and Store were approved in REVIEW-004-R2. TASK-005 integrates chart gestures and synchronized OHLC controls and adds Playwright coverage. The searchable pattern picker follows in a later task. |
+| 4. Candle editing and pattern placement | Completed. TASK-004 and TASK-005 were approved. REVIEW-006 approved the searchable pattern picker, Apply, and chart drop. |
 | 5. Demo validation and release | Add the labeled probability panel, extend browser coverage for the completed demo, and prepare for Vercel. |
 
 ## 2. Technical Spike
@@ -27,4 +27,4 @@ The main route displays 500 deterministic one-minute bars, an aligned volume his
 
 ## 4. Candle editing
 
-[TASK-004](tasks/TASK-004.md) implements the pure forecast candle contract and a Jotai Store with token-guarded edits, then verifies both with Vitest. REVIEW-004-R2 approved that stage. [TASK-005](tasks/TASK-005.md) adds the forecast primitive, Pointer Events, synchronized controls, and browser regressions. REVIEW-005 is the next milestone.
+[TASK-004](tasks/TASK-004.md) implements the forecast domain and Store. [TASK-005](tasks/TASK-005.md) adds the forecast primitive, Pointer Events, synchronized controls, and browser regressions. REVIEW-004-R2 and REVIEW-005-R2 approved those stages. REVIEW-006 approved [TASK-006](tasks/TASK-006.md), which adds searchable single-candle templates, a keyboard-accessible Apply action, and mouse and touch placement. The next stage is **TASK-007 — Dashboard UI**.

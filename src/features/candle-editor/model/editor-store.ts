@@ -4,6 +4,7 @@ import {
   candleDimensions,
   candleDirection,
   createForecastCandle,
+  isForecastCandle,
   restoreForecastCandle,
   type CandleEdit,
   type ForecastCandle,
@@ -16,6 +17,7 @@ export type EditorCommand =
   | { readonly type: "update"; readonly token: EditToken; readonly edit: CandleEdit }
   | { readonly type: "commit" | "cancel"; readonly token: EditToken }
   | { readonly type: "field"; readonly edit: CandleEdit }
+  | { readonly type: "apply"; readonly candle: ForecastCandle }
   | { readonly type: "reset" };
 
 type ActiveEdit = Readonly<{ token: EditToken; start: ForecastCandle }>;
@@ -26,8 +28,11 @@ const activeEditAtom = atom<ActiveEdit | null>(null);
 const draftRevisionAtom = atom(0);
 
 export const candleAtom = atom((get) => get(canonicalCandleAtom));
-/** Changes after a confirmed OHLC change or Reset candle. */
+/** Changes after a confirmed OHLC change, explicit application, or Reset candle. */
 export const committedRevisionAtom = atom((get) => get(draftRevisionAtom));
+export const committedOpenAtom = atom((get) =>
+  get(activeEditAtom)?.start.open ?? get(canonicalCandleAtom)?.open ?? null,
+);
 // Gesture resources must be released even when a superseding command publishes no OHLC.
 export const activeEditTokenAtom = atom((get) => get(activeEditAtom)?.token ?? null);
 export const candleDirectionAtom = atom((get) => {
@@ -64,6 +69,13 @@ export const editCandleAtom = atom(null, (get, set, command: EditorCommand): boo
   const invalidateDrafts = () => set(draftRevisionAtom, (revision) => revision + 1);
 
   switch (command.type) {
+    case "apply": {
+      if (!isForecastCandle(command.candle)) return false;
+      set(activeEditAtom, null);
+      publish(command.candle);
+      invalidateDrafts();
+      return true;
+    }
     case "field": {
       if (active) set(activeEditAtom, null);
       const start = active?.start ?? current;

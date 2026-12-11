@@ -1,4 +1,4 @@
-import { PRICE_STEP, type Ohlc } from "../../../shared/lib/ohlc";
+import { PRICE_STEP, snapToTicks, type Ohlc } from "../../../shared/lib/ohlc";
 
 /** An immutable OHLC snapshot created by the candle domain. */
 class ForecastCandle implements Ohlc {
@@ -30,7 +30,11 @@ class ForecastCandle implements Ohlc {
 
   static assertValidated(candle: ForecastCandle): void {
     // Generic copy APIs can preserve the static type while losing private fields.
-    if (!(#validated in candle)) throw new TypeError("Expected a validated forecast candle.");
+    if (!ForecastCandle.isValidated(candle)) throw new TypeError("Expected a validated forecast candle.");
+  }
+
+  static isValidated(value: unknown): value is ForecastCandle {
+    return typeof value === "object" && value !== null && #validated in value;
   }
 }
 
@@ -74,6 +78,10 @@ export function createForecastCandle(prices: Ohlc): ForecastCandle | null {
   return ForecastCandle.create(prices);
 }
 
+export function isForecastCandle(value: unknown): value is ForecastCandle {
+  return ForecastCandle.isValidated(value);
+}
+
 export function restoreForecastCandle(initial: ForecastCandle): ForecastCandle {
   ForecastCandle.assertValidated(initial);
   return initial;
@@ -95,12 +103,6 @@ export function candleDimensions(candle: ForecastCandle): CandleDimensions {
     lowerWickLength: Math.min(open, close) - low,
     range: high - low,
   });
-}
-
-function snapToTicks(value: number): number | null {
-  if (!Number.isFinite(value)) return null;
-  const ticks = Math.round(value / PRICE_STEP);
-  return Number.isSafeInteger(ticks) ? ticks : null;
 }
 
 function fromTicks({ open, high, low, close }: Ohlc): ForecastCandle | null {

@@ -4,13 +4,27 @@ Updated December 11, 2026.
 
 ## Current stage
 
-**TASK-005 Interactive Candle Editor** is complete and accepted. REVIEW-005-R2 returned **APPROVED**, confirmed all 25 criteria, and closed the P2 finding that a stale field draft could overwrite a chart commit. The user reported a successful local production build and smoke test. **TASK-006 — Pattern Library** is next. See the [TASK-005 acceptance record](tasks/TASK-005.md#review-005-r2-final-acceptance).
+**TASK-006 Pattern Library and Drag and Drop** is complete and accepted. REVIEW-006 returned **APPROVED**, confirmed all 25 criteria, and reported no blocking defects. Both non-blocking P3 findings are closed. See the [TASK-006 acceptance record](tasks/TASK-006.md#review-006-final-acceptance).
+
+**TASK-005 Interactive Candle Editor** is complete and accepted. REVIEW-005-R2 returned **APPROVED**, confirmed all 25 criteria, and closed the P2 finding that a stale field draft could overwrite a chart commit. The user reported a successful local production build and smoke test. See the [TASK-005 acceptance record](tasks/TASK-005.md#review-005-r2-final-acceptance).
 
 TASK-004 Editor Domain and Jotai is complete and accepted. REVIEW-004-R2 returned **APPROVED**, and the user reported a successful local production build. See the [TASK-004 acceptance record](tasks/TASK-004.md#review-004-r2-and-final-acceptance).
 
 TASK-003 Chart Foundation is complete and merged. REVIEW-003-R5 returned **APPROVED**, as recorded in the TASK-004 handoff. The main route displays 500 deterministic minute bars with OHLCV, a volume histogram on a separate scale in the same pane, and a reserved next minute. The crosshair updates the OHLCV readout, and Reset view restores the latest 80 bars, the right margin, and price autoscaling.
 
 TASK-002 is complete. Independent REVIEW-002 initially requested changes. REVIEW-002-R2 approved TASK-002-FIX-01 after confirming field commits during a drag, resize cancellation, and shared partial-visibility behavior for drawing, hit testing, and autoscale. The [spike report](research/interactive-candle-spike.md) preserves the original findings, regression checks, build history, and the non-blocking right-axis expansion observed with extreme price labels. The isolated `/spike` editor remains available.
+
+## TASK-006 verification
+
+| Check | Result |
+| --- | --- |
+| `pnpm test` | PASS. 77 tests, including 11 pattern domain and four new Store cases. |
+| `pnpm test:e2e` | PASS. 76 runs across DPR 1 and 2, including 28 pattern runs. Both routes were exercised. |
+| `scripts/check-viewport-races.mjs` | PASS. All 30 existing cases. |
+| `pnpm run lint`, `pnpm exec next typegen`, `pnpm exec tsc --noEmit`, `git diff --check` | PASS. |
+| Isolated controls | Two Vitest and four Chromium control runs reproduced the stale draft and late transaction regressions as expected. |
+| REVIEW-006 P3 follow-up | PASS. GFM renders all 16 decisions in one table. Exact preview color checks passed in Chromium at DPR 1 and 2. ESLint, TypeScript, and whitespace checks passed. |
+| Production build | Pending local verification. |
 
 ## TASK-005 initial verification
 
@@ -117,4 +131,4 @@ REVIEW-004 returned **CHANGES REQUIRED** after reproducing a spread copy that re
 
 ## Blockers and next task
 
-**TASK-006 — Pattern Library** is next. TASK-005 browser coverage uses Chromium with one pane and a hidden left axis, at DPR 1 and 2 with mouse and touch emulation. Physical touch and pen, other browser engines, long-running memory profiling, and alternative pane layouts remain **NOT VERIFIED**.
+**TASK-007 — Dashboard UI** is next. Production build verification for TASK-006 remains pending locally. The browser checks used Chromium with one pane and a hidden left axis at DPR 1 and 2. Physical touch and pen, other browser engines, long-running memory profiling, and alternative pane layouts remain **NOT VERIFIED**.
