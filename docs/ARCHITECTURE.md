@@ -1,6 +1,6 @@
 # Architecture
 
-The main route composes the TASK-003 chart foundation with the TASK-004 domain and Store and the TASK-005 interactive forecast. The isolated TASK-002 editor remains at `/spike`. See the [decision log](DECISIONS.md), [spike report](research/interactive-candle-spike.md), and [volume compatibility report](research/volume-primitive-compatibility.md).
+The main route composes the TASK-003 chart foundation, TASK-004 domain and Store, TASK-005 interactive forecast, and TASK-006 pattern library. The isolated TASK-002 editor remains at `/spike`. See the [decision log](DECISIONS.md), [spike report](research/interactive-candle-spike.md), and [volume compatibility report](research/volume-primitive-compatibility.md).
 
 ## Responsibilities
 
@@ -35,7 +35,14 @@ The forecast module exports the class-backed `ForecastCandle` type and keeps its
 
 The React controls, Series Primitive, and pointer controller share one Store instance per Market Chart. The read-only token atom tells the controller when to release capture and restore autoscale after any transaction ends, including commands that keep the same OHLC. Canvas and pointer coordinates come from the chart APIs and stay in the chart boundary. The Store and editor updates leave the chart instance and the historical series intact.
 
-The read-only committed revision changes in the same Store write as a changed Commit, a changed field command, or any Reset candle command. React uses it to expire local text drafts while allowing previews, Cancel, and no-op Commits to preserve them. Field blur compares the draft revision with the live Store before submitting a command, including the interval before React renders the new revision.
+The read-only committed revision changes in the same Store write as a changed Commit, a changed field command, any pattern Apply, or any Reset candle. React uses it to expire local text drafts while allowing previews, Cancel, and no-op Commits to preserve them. Field blur compares the draft revision with the live Store before submitting a command, including the interval before React renders the new revision.
+
+## Pattern library and placement
+
+- `src/entities/candle-pattern/model/patterns.ts` holds the frozen catalog. It snaps Open with the shared tick helper, constructs the template in integer ticks, and uses the forecast factory to validate and freeze the resulting OHLC. Both the picker and its drag ghost draw the shapes from the catalog's tick dimensions.
+- The searchable combobox keeps selection in widget state. Apply pattern uses the Store's committed Open. During an active forecast edit this read comes from the Begin snapshot. The public `apply` command accepts a validated forecast snapshot and atomically publishes prices, clears the token, and advances the revision. Equal prices preserve the candle reference while still advancing the revision.
+- Pointer capture starts on the selected pattern's drag handle. Once movement reaches the drag threshold, the widget displays a ghost and outlines the plot. It checks the chart's public pane size and price conversion against the pointer position and requires every forecast price to stay within the practical price interval. A valid release applies one snapshot in the reserved next-minute slot. Window blur, window resize or scroll, Escape, explicit Cancel, pointer cancellation, capture loss, selection changes, Reset view, route hiding, and unmount end the drag.
+- Pattern placement leaves the chart and its time range mounted. Applying while the forecast slot is clipped preserves the user's viewport. Reset view returns to the forecast slot, and Reset candle restores the original editor baseline. See the [TASK-006 record](tasks/TASK-006.md).
 
 ## Forecast integration
 

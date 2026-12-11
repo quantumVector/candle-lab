@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import { createPatternCandle } from "../../../entities/candle-pattern/model/patterns";
 import { generateMarketHistory } from "../../../entities/market/model/history";
 import {
   activeEditTokenAtom,
@@ -6,6 +7,7 @@ import {
   candleAtom,
   candleDimensionsAtom,
   candleDirectionAtom,
+  committedOpenAtom,
   committedRevisionAtom,
   createEditorStore,
   editCandleAtom,
@@ -320,4 +322,92 @@ test("an invalid update preserves the last valid preview and keeps the edit acti
   expect(store.set(editCandleAtom, { type: "update", token, edit: field })).toBe(true);
   expect(store.set(editCandleAtom, { type: "commit", token })).toBe(true);
   expect(store.get(candleAtom)).toEqual({ ...initial, open: 10.25 });
+});
+
+test("pattern application publishes consistent prices, revision and token to every subscriber", () => {
+  const store = createEditorStore(initial);
+  const token = begin(store);
+  store.set(editCandleAtom, { type: "update", token, edit: move });
+  expect(store.get(committedOpenAtom)).toBe(initial.open);
+  const candle = createPatternCandle("hammer", 25);
+  if (!candle) throw new Error("Expected a valid pattern.");
+
+  const readState = () => ({
+    candle: store.get(candleAtom),
+    revision: store.get(committedRevisionAtom),
+    token: store.get(activeEditTokenAtom),
+    open: store.get(committedOpenAtom),
+  });
+  const subscribers = [candleAtom, committedRevisionAtom, activeEditTokenAtom, committedOpenAtom].map((atom) => {
+    const listener = vi.fn(() => readState());
+    const unsubscribe = store.sub(atom, listener);
+    return { listener, unsubscribe };
+  });
+  expect(store.set(editCandleAtom, { type: "apply", candle })).toBe(true);
+  for (const { listener, unsubscribe } of subscribers) {
+    expect(listener).toHaveBeenCalledOnce();
+    expect(listener.mock.results[0]?.value).toEqual({ candle, revision: 1, token: null, open: 25 });
+    unsubscribe();
+  }
+  expect(store.get(candleAtom)).toBe(candle);
+  expect(store.set(editCandleAtom, reset)).toBe(true);
+  expect(store.get(candleAtom)).toEqual(initial);
+});
+
+test("pattern application revokes an active transaction and rejects its late commands", () => {
+  const store = createEditorStore(initial);
+  const token = begin(store);
+  store.set(editCandleAtom, { type: "update", token, edit: move });
+  const candle = createPatternCandle("doji", 25);
+  if (!candle) throw new Error("Expected a valid pattern.");
+  store.set(editCandleAtom, { type: "apply", candle });
+
+  const lateUpdateAccepted = store.set(editCandleAtom, { type: "update", token, edit: move });
+  expect.soft(lateUpdateAccepted).toBe(false);
+  expect(store.get(candleAtom)).toBe(candle);
+  expect(store.set(editCandleAtom, { type: "commit", token })).toBe(false);
+  expect(store.set(editCandleAtom, { type: "cancel", token })).toBe(false);
+  const currentToken = begin(store);
+  expect(store.set(editCandleAtom, { type: "update", token, edit: move })).toBe(false);
+  expect(store.set(editCandleAtom, { type: "commit", token })).toBe(false);
+  expect(store.set(editCandleAtom, { type: "cancel", token })).toBe(false);
+  expect(store.get(activeEditTokenAtom)).toBe(currentToken);
+  expect(store.get(committedRevisionAtom)).toBe(1);
+});
+
+test("equal pattern application advances the revision without republishing OHLC", () => {
+  const store = createEditorStore(initial);
+  const candle = createPatternCandle("spinning-top", 25);
+  const equal = createPatternCandle("spinning-top", 25);
+  if (!candle || !equal) throw new Error("Expected valid patterns.");
+  expect(store.set(editCandleAtom, { type: "apply", candle })).toBe(true);
+  begin(store);
+  const onCandle = vi.fn();
+  const onRevision = vi.fn();
+  const unsubCandle = store.sub(candleAtom, onCandle);
+  const unsubRevision = store.sub(committedRevisionAtom, onRevision);
+
+  expect(store.set(editCandleAtom, { type: "apply", candle: equal })).toBe(true);
+  expect(onRevision).toHaveBeenCalledOnce();
+  expect(store.get(committedRevisionAtom)).toBe(2);
+  expect(store.get(candleAtom)).toBe(candle);
+  expect(onCandle).not.toHaveBeenCalled();
+  expect(store.get(activeEditTokenAtom)).toBeNull();
+  unsubCandle();
+  unsubRevision();
+});
+
+test("rejects an unvalidated pattern snapshot without disturbing the active preview", () => {
+  const store = createEditorStore(initial);
+  const token = begin(store);
+  store.set(editCandleAtom, { type: "update", token, edit: move });
+  const candle = createPatternCandle("doji", 25);
+  if (!candle) throw new Error("Expected a valid pattern.");
+
+  expect(store.set(editCandleAtom, { type: "apply", candle: structuredClone(candle) })).toBe(false);
+  expect(store.get(candleAtom)).toEqual(moved);
+  expect(store.get(committedRevisionAtom)).toBe(0);
+  expect(store.get(activeEditTokenAtom)).toBe(token);
+  expect(store.set(editCandleAtom, { type: "cancel", token })).toBe(true);
+  expect(store.get(candleAtom)).toEqual(initial);
 });

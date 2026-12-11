@@ -15,10 +15,12 @@ These requirements describe the completed proof of concept. See [Project scope](
 
 - Provide a searchable dropdown with a visual preview for every pattern.
 - Include Bullish Marubozu, Bearish Marubozu, Doji, Hammer, Inverted Hammer, Shooting Star, and Spinning Top.
+- Let users select a template independently of its placement. Apply uses the committed Open and supports keyboard activation.
 
 ### Candle editor
 
 - Accept a candle pattern dragged from the panel onto the chart and snap it to the next time position after the historical series.
+- Snap the drop's vertical position to the nearest 0.25 price step for Open. Accept placement inside the plot when all pattern prices are within the practical chart price range.
 - Let the user move the candle along the price scale, resize its body, adjust each wick independently, and switch between bullish and bearish directions.
 - Maintain alignment between the candle, its handles, and the chart scales while zooming, scrolling, or resizing the chart.
 

@@ -13,6 +13,7 @@ import type { Store } from "jotai/vanilla";
 import { BAR_SECONDS, PRICE_STEP, type MarketBar } from "@/entities/market/model/history";
 import { FORECAST_REACH, ForecastPrimitive } from "@/features/candle-editor/chart/forecast-primitive";
 import { bindPointerEditor } from "@/features/candle-editor/chart/pointer-controller";
+import type { PatternDropTarget } from "@/features/pattern-library/ui/use-pattern-drag";
 
 const UP = "#33c49b";
 const DOWN = "#f47180";
@@ -21,6 +22,7 @@ const FORECAST_GUTTER = FORECAST_REACH + 9;
 const RANGE_EPSILON = 1e-6;
 
 type MarketChartHandle = {
+  patternDropTargetAt: (clientX: number, clientY: number) => PatternDropTarget | null;
   resetView: () => void;
   dispose: () => void;
 };
@@ -221,6 +223,19 @@ export function mountMarketChart(
   timeScale.subscribeSizeChange(onPlotSizeChange);
 
   return {
+    patternDropTargetAt(clientX, clientY) {
+      const element = chart.chartElement();
+      const rect = element.getBoundingClientRect();
+      const { width, height } = chart.paneSize();
+      if (width <= 0 || height <= 0) return null;
+      const left = rect.left + chart.priceScale("left").width();
+      const top = rect.top;
+      const x = clientX - left;
+      const y = clientY - top;
+      const hit = document.elementFromPoint(clientX, clientY);
+      const inside = x >= 0 && x < width && y >= 0 && y < height && element.contains(hit);
+      return { left, top, width, height, price: inside ? candles.coordinateToPrice(y) : null };
+    },
     resetView,
     dispose() {
       editor.dispose();
