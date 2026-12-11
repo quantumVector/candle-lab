@@ -1,12 +1,39 @@
 # Project status
 
-Updated December 8, 2026.
+Updated December 11, 2026.
 
 ## Current stage
 
-TASK-003 Chart Foundation is implemented on `feat/chart-foundation`. FIX-01 resolved both original findings, FIX-02 restored wide ranges after resizing, and FIX-03 addressed the queued Restore race. REVIEW-003-R4 returned **CHANGES REQUIRED** for the same race with a queued Reset. FIX-04 unifies both paths and awaits targeted REVIEW-003-R5. The main route displays 500 deterministic minute bars with OHLCV, a volume histogram on a separate scale in the same pane, and a reserved next minute. The crosshair updates the OHLCV readout, and Reset view restores the latest 80 bars, the right margin, and price autoscaling.
+TASK-004 Editor Domain and Jotai is complete and accepted. REVIEW-004-R2 returned **APPROVED**, and the user reported a successful local production build. **TASK-005 — Interactive Candle Editor** is the next stage. See the [TASK-004 acceptance record](tasks/TASK-004.md#review-004-r2-and-final-acceptance).
+
+TASK-003 Chart Foundation is complete and merged. REVIEW-003-R5 returned **APPROVED**, as recorded in the TASK-004 handoff. The main route displays 500 deterministic minute bars with OHLCV, a volume histogram on a separate scale in the same pane, and a reserved next minute. The crosshair updates the OHLCV readout, and Reset view restores the latest 80 bars, the right margin, and price autoscaling.
 
 TASK-002 is complete. Independent REVIEW-002 initially requested changes. REVIEW-002-R2 approved TASK-002-FIX-01 after confirming field commits during a drag, resize cancellation, and shared partial-visibility behavior for drawing, hit testing, and autoscale. The [spike report](research/interactive-candle-spike.md) preserves the original findings, regression checks, build history, and the non-blocking right-axis expansion observed with extreme price labels. The isolated `/spike` editor remains available.
+
+## TASK-004 verification
+
+| Check | Result |
+| --- | --- |
+| `pnpm test` | PASS. 33 domain tests and 11 Store tests, including all requested transaction regressions. |
+| `pnpm test:watch` | PASS. Ran the suite and entered interactive watch mode. |
+| `pnpm run lint`, `pnpm exec next typegen`, `pnpm exec tsc --noEmit`, `git diff --check` | PASS. |
+| Chrome development routes | PASS. Checked the chart, readout, Reset view, mobile widths, and `/spike` rendering and OHLC field editing. The three targeted spike regressions passed at DPR 2. The existing viewport replay passed 30 cases across DPR 1 and 2. |
+
+## TASK-004-FIX-01 verification
+
+REVIEW-004 returned **CHANGES REQUIRED** after reproducing a spread copy that retained the validated type and confirming that the original tests missed duplicate OHLC notifications when the publication guard was removed. FIX-01 introduced frozen forecast snapshots with a private field and added Store subscription tests that detect duplicate publications.
+
+| Check | Result |
+| --- | --- |
+| `pnpm test` | PASS. 55 tests, including 42 domain tests and 13 Store tests. All original 44 cases remain covered. |
+| Negative type checks | PASS. Project TypeScript checked six negative cases. The isolated compile with directives removed exposed six expected diagnostics. |
+| Store publication control | PASS. Both targeted tests detected extra notifications when the OHLC comparison was removed in a temporary copy. |
+| `pnpm run lint`, `pnpm exec next typegen`, `pnpm exec tsc --noEmit`, `git diff --check` | PASS. |
+
+## REVIEW-004-R2 final acceptance
+
+- **APPROVED.** The independent review closed both findings and confirmed 55 automated tests, six negative TypeScript checks, and the Jotai notification regression tests.
+- **PASS.** The user reported a successful local production build.
 
 ## TASK-003 implementation verification
 
@@ -60,4 +87,4 @@ TASK-002 is complete. Independent REVIEW-002 initially requested changes. REVIEW
 
 ## Blockers and next task
 
-Targeted REVIEW-003-R5 is next. Production validation remains pending in the local terminal. Wait for approval before starting candle editing. The tested scope is a single pane with a hidden left axis in Chrome. Other browser engines, physical touch and pen, multi-touch devices, long-running memory profiling, and alternative pane layouts remain **NOT VERIFIED**. Revisit editor price bounds, on-attach redraw, and gesture ownership when integrating the primitive.
+**TASK-005 — Interactive Candle Editor** is next. Revisit practical chart price bounds, on-attach redraw, and gesture ownership during integration. The tested browser scope is a single pane with a hidden left axis in Chrome. Other browser engines, physical touch and pen, multi-touch devices, long-running memory profiling, and alternative pane layouts remain **NOT VERIFIED**.

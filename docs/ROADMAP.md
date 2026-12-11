@@ -4,8 +4,8 @@
 | --- | --- |
 | 1. TASK-001, project context | Review the starter and dependencies. Establish project scope, requirements, architecture, decisions, agent rules, and current status. |
 | 2. TASK-002, Technical Spike | Completed. REVIEW-002-R2 approved the spike and the three TASK-002-FIX-01 fixes. |
-| 3. TASK-003, chart foundation | Implemented. Synthetic OHLCV, candles, volume, navigation, and the forecast time slot are ready for independent review. |
-| 4. Candle editing | Add the searchable pattern picker, validated editor model, chart gestures, synchronized controls, and reset. Cover domain behavior with Vitest. |
+| 3. TASK-003, chart foundation | Completed. REVIEW-003-R5 approved the chart foundation and the viewport fixes. |
+| 4. Candle editing | TASK-004 implements the domain, Store, and Vitest suite and awaits REVIEW-004. Chart gestures, synchronized controls, and the searchable pattern picker follow in later tasks. |
 | 5. Demo validation and release | Add the labeled probability panel, verify critical browser flows with Playwright, and prepare the demo for Vercel. |
 
 ## 2. Technical Spike
@@ -23,4 +23,8 @@ Record the environment, steps to reproduce, observed results, and unresolved iss
 
 ## 3. Chart foundation
 
-The main route displays 500 deterministic one-minute bars, an aligned volume histogram, and the OHLCV readout. Reset returns to the latest 80 bars and applies price autoscaling. The next minute is reserved for later editor work. See the [compatibility report](research/volume-primitive-compatibility.md) for the isolated check of the spike primitive with volume. The next milestone is independent review of TASK-003. Candle editing starts after approval.
+The main route displays 500 deterministic one-minute bars, an aligned volume histogram, and the OHLCV readout. Reset returns to the latest 80 bars and applies price autoscaling. The next minute is reserved for later editor work. REVIEW-003-R5 approved TASK-003. The [compatibility report](research/volume-primitive-compatibility.md) records the isolated check of the spike primitive with volume.
+
+## 4. Candle editing
+
+[TASK-004](tasks/TASK-004.md) implements the pure forecast candle contract and a Jotai Store with token-guarded edits, then verifies both with Vitest. REVIEW-004 is the next milestone before chart editor integration proceeds.

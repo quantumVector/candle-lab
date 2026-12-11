@@ -1,13 +1,11 @@
-export const PRICE_STEP = 0.25;
+import { PRICE_STEP, type Ohlc } from "../../../shared/lib/ohlc";
+
+export { PRICE_STEP } from "../../../shared/lib/ohlc";
 export const BAR_SECONDS = 60;
 
-export type MarketBar = Readonly<{
+export type MarketBar = Ohlc & Readonly<{
   /** Unix timestamp in UTC seconds. */
   time: number;
-  open: number;
-  high: number;
-  low: number;
-  close: number;
   volume: number;
 }>;
 
