@@ -23,8 +23,13 @@ type ActiveEdit = Readonly<{ token: EditToken; start: ForecastCandle }>;
 const canonicalCandleAtom = atom<ForecastCandle | null>(null);
 const initialCandleAtom = atom<ForecastCandle | null>(null);
 const activeEditAtom = atom<ActiveEdit | null>(null);
+const draftRevisionAtom = atom(0);
 
 export const candleAtom = atom((get) => get(canonicalCandleAtom));
+/** Changes after a confirmed OHLC change or Reset candle. */
+export const committedRevisionAtom = atom((get) => get(draftRevisionAtom));
+// Gesture resources must be released even when a superseding command publishes no OHLC.
+export const activeEditTokenAtom = atom((get) => get(activeEditAtom)?.token ?? null);
 export const candleDirectionAtom = atom((get) => {
   const candle = get(candleAtom);
   return candle && candleDirection(candle);
@@ -43,17 +48,20 @@ export const beginEditAtom = atom(null, (get, set): EditToken | null => {
   return token;
 });
 
+function samePrices(first: ForecastCandle, second: ForecastCandle): boolean {
+  return first.open === second.open && first.high === second.high &&
+    first.low === second.low && first.close === second.close;
+}
+
 export const editCandleAtom = atom(null, (get, set, command: EditorCommand): boolean => {
   const current = get(canonicalCandleAtom);
   if (!current) return false;
   const active = get(activeEditAtom);
 
   const publish = (next: ForecastCandle) => {
-    if (current.open !== next.open || current.high !== next.high ||
-        current.low !== next.low || current.close !== next.close) {
-      set(canonicalCandleAtom, next);
-    }
+    if (!samePrices(current, next)) set(canonicalCandleAtom, next);
   };
+  const invalidateDrafts = () => set(draftRevisionAtom, (revision) => revision + 1);
 
   switch (command.type) {
     case "field": {
@@ -61,6 +69,7 @@ export const editCandleAtom = atom(null, (get, set, command: EditorCommand): boo
       const start = active?.start ?? current;
       const next = applyCandleEdit(start, command.edit);
       publish(next ?? start);
+      if (next && !samePrices(start, next)) invalidateDrafts();
       return next !== null;
     }
     case "reset": {
@@ -68,6 +77,7 @@ export const editCandleAtom = atom(null, (get, set, command: EditorCommand): boo
       if (!initial) return false;
       set(activeEditAtom, null);
       publish(restoreForecastCandle(initial));
+      invalidateDrafts();
       return true;
     }
     case "update": {
@@ -82,6 +92,7 @@ export const editCandleAtom = atom(null, (get, set, command: EditorCommand): boo
       if (!active || active.token !== command.token) return false;
       set(activeEditAtom, null);
       if (command.type === "cancel") publish(active.start);
+      else if (!samePrices(active.start, current)) invalidateDrafts();
       return true;
   }
 });

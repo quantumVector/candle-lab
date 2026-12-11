@@ -4,11 +4,41 @@ Updated December 11, 2026.
 
 ## Current stage
 
-TASK-004 Editor Domain and Jotai is complete and accepted. REVIEW-004-R2 returned **APPROVED**, and the user reported a successful local production build. **TASK-005 — Interactive Candle Editor** is the next stage. See the [TASK-004 acceptance record](tasks/TASK-004.md#review-004-r2-and-final-acceptance).
+**TASK-005 Interactive Candle Editor** is complete and accepted. REVIEW-005-R2 returned **APPROVED**, confirmed all 25 criteria, and closed the P2 finding that a stale field draft could overwrite a chart commit. The user reported a successful local production build and smoke test. **TASK-006 — Pattern Library** is next. See the [TASK-005 acceptance record](tasks/TASK-005.md#review-005-r2-final-acceptance).
+
+TASK-004 Editor Domain and Jotai is complete and accepted. REVIEW-004-R2 returned **APPROVED**, and the user reported a successful local production build. See the [TASK-004 acceptance record](tasks/TASK-004.md#review-004-r2-and-final-acceptance).
 
 TASK-003 Chart Foundation is complete and merged. REVIEW-003-R5 returned **APPROVED**, as recorded in the TASK-004 handoff. The main route displays 500 deterministic minute bars with OHLCV, a volume histogram on a separate scale in the same pane, and a reserved next minute. The crosshair updates the OHLCV readout, and Reset view restores the latest 80 bars, the right margin, and price autoscaling.
 
 TASK-002 is complete. Independent REVIEW-002 initially requested changes. REVIEW-002-R2 approved TASK-002-FIX-01 after confirming field commits during a drag, resize cancellation, and shared partial-visibility behavior for drawing, hit testing, and autoscale. The [spike report](research/interactive-candle-spike.md) preserves the original findings, regression checks, build history, and the non-blocking right-axis expansion observed with extreme price labels. The isolated `/spike` editor remains available.
+
+## TASK-005 initial verification
+
+| Check | Result |
+| --- | --- |
+| `pnpm test` | PASS. 59 tests, including all 55 TASK-004 cases. |
+| `pnpm test:e2e` | PASS. 32 Chromium runs across DPR 1 and 2, covering mouse and emulated touch. The browser checks reported no console or page errors. |
+| `scripts/check-viewport-races.mjs` | PASS. 30 cases across DPR 1 and 2. The unmount assertion checks frames held before navigation to exclude the destination chart's own frames. |
+| `pnpm run lint`, `pnpm exec next typegen`, `pnpm exec tsc --noEmit`, `git diff --check` | PASS. |
+| Production build | Deferred to local verification at this stage given the known Turbopack port restriction. |
+
+## TASK-005-FIX-01 verification
+
+REVIEW-005 returned **CHANGES REQUIRED** with 24 of 25 criteria confirmed. The remaining P2 allowed a focused field draft to overwrite a chart commit on blur. The fix added a Store revision to expire drafts after a confirmed change or Reset candle. The [TASK-005 record](tasks/TASK-005.md#task-005-fix-01) documents the contract and both isolated control runs.
+
+| Check | Result |
+| --- | --- |
+| `pnpm test` | PASS. 62 cases, including three new Store revision tests. |
+| `pnpm test:e2e` | PASS. 48 runs across both DPRs, including 18 targeted field-draft runs. |
+| Isolated control | The six selected browser runs reproduced stale Open once revision-based draft handling was disabled in the copy. |
+| `scripts/check-viewport-races.mjs` | PASS. All 30 cases. |
+| `pnpm run lint`, `pnpm exec next typegen`, `pnpm exec tsc --noEmit`, `git diff --check` | PASS. |
+
+## REVIEW-005-R2 final acceptance
+
+- **APPROVED.** All 25 TASK-005 criteria were confirmed and the P2 finding was closed.
+- **PASS.** The independent review confirmed 62 Vitest tests, 48 Playwright runs, and 30 viewport regression scenarios.
+- **PASS.** The user reported a successful local production build and smoke test.
 
 ## TASK-004 verification
 
@@ -87,4 +117,4 @@ REVIEW-004 returned **CHANGES REQUIRED** after reproducing a spread copy that re
 
 ## Blockers and next task
 
-**TASK-005 — Interactive Candle Editor** is next. Revisit practical chart price bounds, on-attach redraw, and gesture ownership during integration. The tested browser scope is a single pane with a hidden left axis in Chrome. Other browser engines, physical touch and pen, multi-touch devices, long-running memory profiling, and alternative pane layouts remain **NOT VERIFIED**.
+**TASK-006 — Pattern Library** is next. TASK-005 browser coverage uses Chromium with one pane and a hidden left axis, at DPR 1 and 2 with mouse and touch emulation. Physical touch and pen, other browser engines, long-running memory profiling, and alternative pane layouts remain **NOT VERIFIED**.

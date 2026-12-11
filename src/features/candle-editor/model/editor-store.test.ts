@@ -1,10 +1,12 @@
 import { expect, test, vi } from "vitest";
 import { generateMarketHistory } from "../../../entities/market/model/history";
 import {
+  activeEditTokenAtom,
   beginEditAtom,
   candleAtom,
   candleDimensionsAtom,
   candleDirectionAtom,
+  committedRevisionAtom,
   createEditorStore,
   editCandleAtom,
 } from "./editor-store";
@@ -20,6 +22,94 @@ function begin(store: ReturnType<typeof createEditorStore>) {
   if (!token) throw new Error("Expected a new candle edit token.");
   return token;
 }
+
+test("advances the committed revision only when a gesture commits changed prices", () => {
+  const store = createEditorStore(initial);
+  const revisions: unknown[] = [];
+  const unsubscribe = store.sub(committedRevisionAtom, () => revisions.push({
+    revision: store.get(committedRevisionAtom),
+    candle: store.get(candleAtom),
+    token: store.get(activeEditTokenAtom),
+  }));
+
+  const cancelled = begin(store);
+  store.set(editCandleAtom, { type: "update", token: cancelled, edit: move });
+  store.set(editCandleAtom, { type: "cancel", token: cancelled });
+  const unchanged = begin(store);
+  store.set(editCandleAtom, { type: "update", token: unchanged, edit: move });
+  store.set(editCandleAtom, { type: "update", token: unchanged, edit: { type: "move", delta: 0 } });
+  store.set(editCandleAtom, { type: "commit", token: unchanged });
+
+  const changed = begin(store);
+  store.set(editCandleAtom, { type: "update", token: changed, edit: move });
+  expect(store.get(committedRevisionAtom)).toBe(0);
+  store.set(editCandleAtom, { type: "commit", token: changed });
+  expect(store.set(editCandleAtom, { type: "commit", token: changed })).toBe(false);
+
+  expect(revisions).toEqual([{ revision: 1, candle: moved, token: null }]);
+  unsubscribe();
+});
+
+test("advances the revision atomically for a field edit that changes the Begin snapshot", () => {
+  const store = createEditorStore(initial);
+  const unchanged = begin(store);
+  store.set(editCandleAtom, { type: "update", token: unchanged, edit: move });
+  expect(store.set(editCandleAtom, { type: "field", edit: { ...field, price: initial.open } })).toBe(true);
+
+  const rejected = begin(store);
+  store.set(editCandleAtom, { type: "update", token: rejected, edit: move });
+  expect(store.set(editCandleAtom, { type: "field", edit: { ...field, price: moved.open } })).toBe(false);
+  expect(store.get(committedRevisionAtom)).toBe(0);
+  expect(store.get(candleAtom)).toEqual(initial);
+
+  const accepted = begin(store);
+  store.set(editCandleAtom, { type: "update", token: accepted, edit: move });
+  const observed: unknown[] = [];
+  const unsubscribe = store.sub(committedRevisionAtom, () => observed.push({
+    candle: store.get(candleAtom), token: store.get(activeEditTokenAtom),
+  }));
+  expect(store.set(editCandleAtom, { type: "field", edit: field })).toBe(true);
+  expect(store.get(committedRevisionAtom)).toBe(1);
+  expect(observed).toEqual([{ candle: { ...initial, open: field.price }, token: null }]);
+  unsubscribe();
+});
+
+test("Reset candle advances the revision even if the prices stay equal", () => {
+  const store = createEditorStore(initial);
+  const otherStore = createEditorStore(initial);
+  const onCandle = vi.fn();
+  const unsubscribe = store.sub(candleAtom, onCandle);
+  store.set(editCandleAtom, reset);
+  expect(store.get(committedRevisionAtom)).toBe(1);
+  expect(onCandle).not.toHaveBeenCalled();
+
+  const token = begin(store);
+  store.set(editCandleAtom, { type: "update", token, edit: move });
+  store.set(editCandleAtom, reset);
+  expect(store.get(committedRevisionAtom)).toBe(2);
+  expect(store.get(candleAtom)).toEqual(initial);
+  expect(store.get(activeEditTokenAtom)).toBeNull();
+  expect(otherStore.get(committedRevisionAtom)).toBe(0);
+  unsubscribe();
+});
+
+test("publishes token invalidation even when a superseding edit leaves OHLC equal", () => {
+  const store = createEditorStore(initial);
+  const tokens: unknown[] = [];
+  const onCandle = vi.fn();
+  const unsubscribeToken = store.sub(activeEditTokenAtom, () => tokens.push(store.get(activeEditTokenAtom)));
+  const unsubscribeCandle = store.sub(candleAtom, onCandle);
+
+  const first = begin(store);
+  store.set(editCandleAtom, { type: "field", edit: { ...field, price: initial.open } });
+  const second = begin(store);
+  store.set(editCandleAtom, reset);
+
+  expect(tokens).toEqual([first, null, second, null]);
+  expect(onCandle).not.toHaveBeenCalled();
+  unsubscribeToken();
+  unsubscribeCandle();
+});
 
 test("validates initialization and owns its baseline independently of the caller", () => {
   const input = { ...initial };
