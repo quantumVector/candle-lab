@@ -152,7 +152,7 @@ export function PatternPicker({ selected, onSelect, onApply, drag, error }: {
           </div>
           {open && (
             <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-[min(22rem,52dvh)] overflow-y-auto rounded-md border border-(--dashboard-control-border) bg-[#182638] p-1 shadow-xl">
-              <ul id={`${id}-options`} role="listbox" aria-labelledby={id}>
+              <ul id={`${id}-options`} role="listbox" aria-label="Candle pattern results">
                 {matches.map((pattern) => (
                   <li
                     key={pattern.id}
