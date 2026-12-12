@@ -8,7 +8,7 @@
 | 4. Candle editing and pattern placement | Completed. TASK-004 and TASK-005 were approved. REVIEW-006 approved the searchable pattern picker, Apply, and chart drop. |
 | 5. TASK-007, Dashboard UI and Candle Controls | Completed. REVIEW-007-R3 approved all 25 criteria and closed all findings. Feature Freeze is in effect. |
 | 6. TASK-008 — Integration Testing & QA | Completed. QA-008-R2 returned **APPROVED**. The user confirmed the local production build and smoke. TASK-009-A closed QA-008-03. |
-| 7. TASK-009 — Release | TASK-009-A is complete. The public Vercel demo is online. TASK-009-B awaits deployment revision confirmation and full hosted smoke verification. |
+| 7. TASK-009 — Release | TASK-009-A is complete. TASK-009-B confirmed the public deployment revision and passed the hosted smoke. The next deployment will verify the final sharing metadata and Node.js 24.x. |
 
 ## 2. Technical Spike
 
@@ -48,5 +48,6 @@ Feature Freeze remains in effect. The [release task](tasks/TASK-009.md) tracks t
 | Stage | Deliverables and gate |
 | --- | --- |
 | [TASK-009-A — Release Preparation](tasks/TASK-009.md#task-009-a--release-preparation) | Completed. [REVIEW-009-A](tasks/TASK-009.md#review-009-a-final-acceptance) approved the release materials, closed QA-008-03, and confirmed the local production build and smoke. |
-| [TASK-009-B — Deployment](tasks/TASK-009.md#task-009-b--deployment) | The public URL is verified on both routes. Deployment revision confirmation, full browser smoke, and URL-dependent sharing metadata are pending. |
-| [TASK-009-C — Portfolio & Presentation](tasks/TASK-009.md#task-009-c--portfolio--presentation) | Portfolio presentation using the live demo and the case study. Pending TASK-009-B acceptance and separate approval. |
+| [TASK-009-B — Deployment](tasks/TASK-009.md#task-009-b--deployment) | The first verified public deployment at `70d14f1` used Node.js 26.x and passed the hosted smoke on both routes. |
+| [TASK-009-B-FINAL — Release Metadata and Environment Alignment](tasks/TASK-009.md#task-009-b-final--release-metadata-and-environment-alignment) | Route-specific sharing metadata and the dashboard social preview passed local production verification on Node.js 24.24.0. The owner will select Node.js 24.x in Vercel. Hosted verification is pending. |
+| [TASK-009-C — Portfolio & Presentation](tasks/TASK-009.md#task-009-c--portfolio--presentation) | Portfolio presentation using the live demo and the case study. Pending hosted release verification and separate approval. |

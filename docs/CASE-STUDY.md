@@ -52,4 +52,6 @@ Vitest tests domain invariants, command lifecycles, and Store notifications. Pla
 
 ## Outcome
 
-The accepted MVP delivers the complete manual editing workflow with synthetic history, seven templates, synchronized controls, and a responsive layout. QA-008-R2 recorded 97 Vitest tests, 112 Playwright runs at DPR 1 and 2, 30 viewport regressions, and five integrated workflows. Release preparation adds public documentation, screenshots, and deployment instructions. See the [QA report](qa/QA-REPORT.md#qa-008-r2-final-acceptance) and [release handoff](tasks/TASK-009.md).
+The accepted MVP delivers the complete manual editing workflow with synthetic history, seven templates, synchronized controls, and a responsive layout. QA-008-R2 recorded 97 Vitest tests, 112 Playwright runs at DPR 1 and 2, 30 viewport regressions, and five integrated workflows. Release preparation added public documentation, screenshots, and deployment instructions. [QA report](qa/QA-REPORT.md#qa-008-r2-final-acceptance), [release handoff](tasks/TASK-009.md)
+
+The first verified Vercel deployment used Node.js 26.x and passed the public smoke on the Dashboard and Technical Spike. The release follow-up defines distinct canonical URLs and shares a social preview made from the production Dashboard screenshot. The next deployment will verify Node.js 24.x and the published sharing metadata. [Live demo](https://candle-lab-alpha.vercel.app/), [hosted smoke](tasks/TASK-009.md#public-smoke-results), [social preview](../public/social-preview.png)

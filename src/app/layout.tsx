@@ -12,19 +12,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const title = "CandleLab | Interactive Candlestick Editor";
-const description = "Explore synthetic OHLCV charts, place candlestick patterns, and edit the next candle directly on the chart or with synchronized price controls.";
-
 export const metadata: Metadata = {
+  metadataBase: new URL("https://candle-lab-alpha.vercel.app"),
   applicationName: "CandleLab",
-  title,
-  description,
-  openGraph: {
-    type: "website",
-    siteName: "CandleLab",
-    title,
-    description,
-  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

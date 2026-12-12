@@ -32,7 +32,7 @@ The full browser matrix uses installed Google Chrome 158.0.8127.108 and both con
 | Production build | PASS. The working tree built on Node.js 26.11.1. The pinned Vercel install and build commands also passed in a clean local copy on Node.js 24.24.0 with pnpm 12.10.1. Both builds prerendered `/` and `/spike`. |
 | Production smoke | PASS in installed Chrome against `next start`. Both routes returned 200 with the expected text metadata and favicon. Scripts, CSS, Geist fonts, and chart canvases loaded with zero console, page, or failed-request errors in the exercised flows. Dashboard Apply, drag and drop, chart editing, Reset candle, and reload passed. The mobile layout fit 390 CSS px. The spike accepted an OHLC field commit and wheel and pan input. Its synthetic-data label was visible at desktop and 320 CSS px. |
 | Markdown and repository checks | PASS. Rendered the release Markdown, checked relative targets and anchors, decoded all five linked PNGs, and ran `git diff --check`. |
-| Hosted build and smoke | Pending TASK-009-B. |
+| Hosted build and smoke | See the [TASK-009-B verification](#task-009-b--deployment). |
 
 To replay viewport regressions, run the normal dev server on port 3127 or set `CANDLELAB_BASE_URL` to the address of an already running dev server for this checkout. The script accepts a path to the Playwright package resolved through the repository's direct test dependency.
 
@@ -50,7 +50,7 @@ See the [documented Playwright setup](TASK-008.md#full-playwright-matrix-in-inst
 Use this runbook during TASK-009-B once publication is authorized. Start with the reviewed release revision on the connected Git host. Confirm which branch will serve production. Vercel's Git integration can deploy on import or push, so choose the target environment and repository revision before triggering a build. [Vercel Git deployments](https://vercel.com/docs/git)
 
 1. In Vercel, add a project and import the approved repository. Use **Next.js** as the framework preset and the repository root (`.`) as the Root Directory. Leave Output Directory at the framework default. The existing Next.js configuration uses the App Router, Cache Components, partial prefetching, and a Turbopack CSS rule.
-2. In **Settings → Build and Deployment**, select **Node.js 24.x**. The project manifest leaves this setting to Vercel. Node.js 24.24.0 passed the local install and build using the commands below. [Supported Node.js versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
+2. The project owner selects **Node.js 24.x** in **Settings → Build and Deployment**. The project manifest leaves this setting to Vercel. Node.js 24.24.0 passed the local install and build using the commands below. Verify the selected version on the next deployment. [Supported Node.js versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
 3. Set **Install Command** to `npx --yes --package=pnpm@12.10.1 -- pnpm install --frozen-lockfile`. Set **Build Command** to `npx --yes --package=pnpm@12.10.1 -- pnpm run build` (`next build`). Both commands select the manifest's exact pnpm version through npm's package runner. Vercel's documented lockfile autodetection may select pnpm 9 or 10 for this lockfile format. Check the install log for pnpm 12.10.1. [Vercel package managers](https://vercel.com/docs/package-managers), [build settings](https://vercel.com/docs/builds/configure-a-build)
 4. No application environment variables, keys, or secrets are required. The `CANDLELAB_*` overrides belong to local test tooling. The app uses repository-relative imports. The build needs registry access and may fetch Geist and Geist Mono through `next/font`. The browser loads the resulting font assets from the deployment.
 5. Build the approved revision in Vercel. Review the install and build logs, confirm that `/` and `/spike` prerender, and use the actual deployment URL to run the smoke checklist below. Once the production URL passes, add it to the README's **Live Demo** section and verify URL-dependent sharing metadata.
@@ -75,10 +75,64 @@ December 12, 2026. **APPROVED** for the TASK-009-A working tree on `feat/release
 
 ## TASK-009-B — Deployment
 
-The [public CandleLab demo](https://candle-lab-alpha.vercel.app/) is online and listed in the README. On December 12, 2026, direct HTTP requests to `/` and `/spike` both returned 200. The returned HTML included route-specific titles, descriptions, text Open Graph tags, favicon and stylesheet links, and synthetic-data disclosures. The dashboard also included the illustrative probabilities label and TradingView attribution.
+December 12, 2026. **PASS** for production revision and the hosted browser smoke checklist. This record describes the first verified public deployment. See the [release follow-up](#task-009-b-final--release-metadata-and-environment-alignment) for the updated sharing metadata and Node.js target.
 
-TASK-009-B remains open for confirmation of the deployed Git revision and completion of the [hosted browser smoke checklist](#hosted-smoke-checklist). Canonical URLs and URL-dependent Open Graph metadata are pending.
+### Production revision and environment
+
+[Vercel Deployment Details](https://vercel.com/quantumvector-6584s-projects/candle-lab/B9Dga7moreDJsNrbM8T3WfLqKqMU) shows **Ready**, **Production**, and **Current** for `dpl_B9Dga7moreDJsNrbM8T3WfLqKqMU`. It lists `candle-lab-alpha.vercel.app` under Domains and `main` at [`70d14f1bc8c06335b0ad98197ae39726b7defc2c`](https://github.com/quantumVector/candle-lab/commit/70d14f1bc8c06335b0ad98197ae39726b7defc2c) under Source. The [GitHub commit status](https://api.github.com/repos/quantumVector/candle-lab/commits/70d14f1bc8c06335b0ad98197ae39726b7defc2c/status) links the same successful deployment. This SHA matches the public release revision on `main`. The comparison with the accepted release merge `1661923` contains repository presentation and cleanup changes.
+
+Vercel used the documented pinned install and build commands, pnpm `12.10.1`, and Next.js `16.5.0`. The build prerendered both routes and finished with two npm warnings about the `cache-dir` environment setting. Deployment Settings showed Node.js `26.x` for this deployment. The exact deployed Node.js patch version was not verified.
+
+### Public smoke results
+
+Playwright drove installed Google Chrome `158.0.8127.108` against the public production URL in fresh contexts. The layout check covered both routes at 1440 × 900 CSS px on desktop and 390 × 844 CSS px under mobile emulation with touch enabled. The interaction steps used desktop mouse and keyboard input.
+
+| Checklist item | Result |
+| --- | --- |
+| Direct load and assets | **PASS**. [`/`](https://candle-lab-alpha.vercel.app/) and [`/spike`](https://candle-lab-alpha.vercel.app/spike) returned HTTP 200 directly at both sizes. Scripts, CSS, both Geist font files, and the CandleLab favicon loaded. The Dashboard renders Geist and Geist Mono. The Spike preloads the same files and renders its UI in Arial. |
+| Dashboard disclosures | **PASS**. The synthetic-data label and TradingView attribution link were present. UP 62%, DOWN 25%, and FLAT 13% stayed fixed through candle edits and reload. The panel labels the values as illustrative and says they are not a market forecast. |
+| Dashboard editing | **PASS**. Selected Hammer from seven patterns, applied it, and placed it on the chart by drag and drop. Dragging the forecast body upward moved the candle and increased all four OHLC fields by 1.00. |
+| Dashboard resets and reload | **PASS**. Reset view restored the time axis after wheel zoom and preserved the edited OHLC. Reset candle restored baseline OHLC. Reload after a fresh edit restored the baseline again. |
+| Spike | **PASS**. The synthetic-data label was visible. Wheel zoom and plot pan each changed the time axis. Enter committed High from 93.25 to 94.50 and updated the chart. |
+| Desktop and mobile layout | **PASS**. The Dashboard placed its three panels beside the chart on desktop and stacked them under the chart on mobile. The forecast and all four handles were visible. The Spike arranged inputs in one row on desktop and a two-by-two grid on mobile. Neither page overflowed horizontally at the checked widths. |
+| Browser diagnostics | **PASS**. Zero application console errors, uncaught exceptions, hydration errors, failed requests, or HTTP responses at or above 400 in the exercised browser sessions. The Dashboard smoke script triggered a Chrome Canvas2D performance warning when reading pixels to locate the forecast handle. |
+| Public README and Live Demo | **PASS** for the demo description, synthetic-data disclaimer, and Live Demo URL. The [GitHub README](https://github.com/quantumVector/candle-lab/blob/main/README.md) matched the release README and linked to the checked production URL. Relative documentation and screenshot links passed validation against the release tree. The Node.js parity wording differed from the deployed setting at the time of the check. |
+
+### Metadata on the first verified deployment
+
+Both routes serve distinct titles and descriptions in the initial HTML, with matching `og:title` and `og:description`. `og:type=website`, `og:site_name=CandleLab`, `application-name=CandleLab`, `lang=en`, UTF-8, the responsive viewport, and the CandleLab favicon were verified. The X card metadata contains `twitter:card=summary`, `twitter:title`, and `twitter:description` on both routes.
+
+| Item | Observed result on `70d14f1` |
+| --- | --- |
+| Canonical URLs | Neither route served `rel=canonical` in the document head or HTTP Link header. |
+| Open Graph page URLs | Neither route served `og:url`. |
+| Social preview images | Neither route served `og:image`, `og:image:alt`, `twitter:image`, or `twitter:image:alt`. |
+
+## TASK-009-B-FINAL — Release Metadata and Environment Alignment
+
+The root layout declares the production metadata base and application name. Each page declares a complete canonical, Open Graph, and X metadata object for its own route. Both pages use the same [1200 × 630 social preview](../../public/social-preview.png), composed from the actual [Dashboard screenshot](../assets/dashboard-desktop.png), with alternative text that describes the Dashboard shown in the image.
+
+Node.js 24.x is the agreed target for Vercel. The owner will set it separately. The first verified public deployment used Node.js 26.x and its smoke results are recorded above.
+
+### Local production verification
+
+December 12, 2026. Verified with Node.js 24.24.0, pnpm 12.10.1, and Next.js 16.5.0.
+
+| Check | Result |
+| --- | --- |
+| ESLint, Next.js typegen, TypeScript, and Vitest | **PASS**. All 97 tests passed. |
+| Production build | **PASS**. Turbopack prerendered both routes from an isolated copy of the working source and public assets. Attempts in the main checkout hit the CSS loader port restriction. |
+| Canonical and Open Graph | **PASS**. Both routes returned HTTP 200 from `next start`. Each served one canonical and one `og:url` for its route, with the expected title, description, site name, and website type. Next.js serializes the root URL as the bare origin. |
+| Social image and X card | **PASS**. Both routes publish the same absolute production image URL, image type, dimensions, and alt text for Open Graph and X. Both X cards use `summary_large_image`. The local image response returned HTTP 200 and matched the 1200 × 630 PNG in the repository. |
+| Initial HTML and existing metadata | **PASS**. Direct requests with generic, Twitterbot, and Facebook crawler user agents returned one instance of each checked tag in the document head. Existing titles, descriptions, application name, and favicon matched the first verified release. |
+| Markdown links and `git diff --check` | **PASS**. |
+
+### Post-deployment verification
+
+1. Confirm that the production domain serves the intended new revision and that its Vercel Deployment Settings show Node.js 24.x.
+2. Direct-load `/` and `/spike` and verify the title, description, canonical, Open Graph, and X tags in the initial HTML. Each route must have exactly one canonical and one `og:url` matching its public URL.
+3. Fetch the shared image at its absolute public URL and confirm HTTP 200, `image/png`, 1200 × 630 pixels, and descriptive alt text in both sets of tags. Verify the rendered sharing card and record the deployed SHA and results.
 
 ## TASK-009-C — Portfolio & Presentation
 
-Pending TASK-009-B and separate approval. Use the live demo, case study, and five screenshots to prepare the portfolio presentation. Record the final materials and links.
+Pending hosted release verification and separate approval. Use the live demo, case study, and five screenshots to prepare the portfolio presentation. Record the final materials and links.

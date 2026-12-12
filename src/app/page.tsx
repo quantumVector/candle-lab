@@ -2,6 +2,13 @@ import { ChartCandlestick, Database } from "lucide-react";
 import { demoDistribution } from "@/entities/probability/model/demo-distribution";
 import { MarketChart } from "@/widgets/market-chart/market-chart";
 import { ProbabilityPanel } from "@/widgets/probability-panel/probability-panel";
+import { createPageMetadata } from "./page-metadata";
+
+export const metadata = createPageMetadata(
+  "/",
+  "CandleLab | Interactive Candlestick Editor",
+  "Explore synthetic OHLCV charts, place candlestick patterns, and edit the next candle directly on the chart or with synchronized price controls.",
+);
 
 export default function Home() {
   return (

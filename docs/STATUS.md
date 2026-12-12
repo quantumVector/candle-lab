@@ -4,7 +4,9 @@ Updated December 12, 2026.
 
 ## Current stage
 
-The public CandleLab demo is online. Both hosted routes returned HTTP 200 and served the expected page titles and synthetic-data disclosures during the public repository cleanup. The README links to the [live demo on Vercel](https://candle-lab-alpha.vercel.app/). See the [hosted verification record](tasks/TASK-009.md#task-009-b--deployment).
+**TASK-009-B production verification is complete for `70d14f1bc8c06335b0ad98197ae39726b7defc2c`.** The [live demo](https://candle-lab-alpha.vercel.app/) passed the full hosted smoke on `/` and `/spike` in Chrome, including desktop and emulated mobile layout at 1440 and 390 CSS px. The exercised flows produced zero application errors or failed requests. This first verified public deployment used Node.js 26.x. See the [deployment and smoke record](tasks/TASK-009.md#task-009-b--deployment).
+
+**TASK-009-B-FINAL passed local verification on Node.js 24.24.0.** Both routes serve canonical URLs, Open Graph and X card metadata, and a shared [1200 × 630 social preview](../public/social-preview.png) showing the Dashboard. ESLint, typegen, TypeScript, all 97 Vitest tests, the production build, and metadata checks passed. The Node.js 24.x setting and published metadata still need verification on Vercel after the next deployment. See the [local verification record](tasks/TASK-009.md#local-production-verification).
 
 **TASK-009-A is complete.** **REVIEW-009-A** returned **APPROVED** for the working tree on `feat/release` based on `60c483b`. QA-008-03 is closed. The independent review confirmed the local production build and smoke on both routes, 97 Vitest tests, 112 Playwright runs in installed Chrome, 30 viewport replays, and static checks. The documented Vercel install and build commands passed locally on Node.js 24.24.0 with pnpm 12.10.1. See the [final acceptance record](tasks/TASK-009.md#review-009-a-final-acceptance).
 
@@ -197,6 +199,8 @@ REVIEW-004 returned **CHANGES REQUIRED** after reproducing a spread copy that re
 
 The public repository cleanup verified that WebStorm project files are ignored and excluded from the Git index. It checked tracked files, locally available Git history, and image contents and metadata. ESLint, TypeScript, all 97 Vitest tests, Markdown links in the updated documents, and staged and unstaged whitespace checks passed.
 
-The next release checkpoint is to confirm the deployed Git revision and run the hosted browser smoke checklist for [TASK-009-B](tasks/TASK-009.md#task-009-b--deployment). URL-dependent sharing metadata is pending. Feature Freeze remains in effect.
+The owner will select Node.js 24.x in Vercel. The next release checkpoint is to confirm the new revision and verify the live metadata and social preview. [Post-deployment verification](tasks/TASK-009.md#post-deployment-verification)
+
+[TASK-009-C](tasks/TASK-009.md#task-009-c--portfolio--presentation) requires separate approval. Feature Freeze remains in effect.
 
 Physical touch and pen, physical iPhone Safari, native tab blur during chart capture in Firefox and WebKit, assistive technology announcements, full accessibility conformance, long-running memory profiling, and alternative pane layouts remain **NOT VERIFIED**. The [QA report](qa/QA-REPORT.md#not-verified) records the coverage limits.
