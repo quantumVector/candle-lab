@@ -4,6 +4,8 @@ Updated December 12, 2026.
 
 ## Current stage
 
+**READY FOR RELEASE PREPARATION.** TASK-008 is complete. **QA-008-R2** returned **APPROVED** for the TASK-008-FIX-01 working tree on `feat/integration-qa`, based on `c5af65c`. QA-008-01 and QA-008-02 are closed. The user confirmed a successful local production build and smoke check on the accepted working tree. QA-008-03, the README and public setup check, was deferred by agreement to [TASK-009 — Release](ROADMAP.md#7-task-009--release), the next stage. See the [final acceptance](tasks/TASK-008.md#qa-008-r2-final-acceptance) and [QA report](qa/QA-REPORT.md#qa-008-r2-final-acceptance).
+
 **TASK-007 Dashboard UI and Candle Controls** is complete and accepted. **REVIEW-007-R3** returned **APPROVED**, confirmed all 25 criteria, and closed all REVIEW-007 and REVIEW-007-R2 findings. The independent review confirmed 97 Vitest tests, 108 Playwright runs, and 30 viewport regression scenarios. The user reported a successful local production build and smoke check. See the [TASK-007 final acceptance record](tasks/TASK-007.md#review-007-r3-final-acceptance).
 
 **Feature Freeze** is in effect. The agreed MVP functionality is implemented. Further changes are limited to defect fixes, testing, and release preparation.
@@ -17,6 +19,28 @@ TASK-004 Editor Domain and Jotai is complete and accepted. REVIEW-004-R2 returne
 TASK-003 Chart Foundation is complete and merged. REVIEW-003-R5 returned **APPROVED**, as recorded in the TASK-004 handoff. The main route displays 500 deterministic minute bars with OHLCV, a volume histogram on a separate scale in the same pane, and a reserved next minute. The crosshair updates the OHLCV readout, and Reset view restores the latest 80 bars, the right margin, and price autoscaling.
 
 TASK-002 is complete. Independent REVIEW-002 initially requested changes. REVIEW-002-R2 approved TASK-002-FIX-01 after confirming field commits during a drag, resize cancellation, and shared partial-visibility behavior for drawing, hit testing, and autoscale. The [spike report](research/interactive-candle-spike.md) preserves the original findings, regression checks, build history, and the non-blocking right-axis expansion observed with extreme price labels. The isolated `/spike` editor remains available.
+
+## TASK-008 verification
+
+Initial QA at `c5af65c` returned **CHANGES REQUIRED**.
+
+| Check | Result |
+| --- | --- |
+| Automated baseline | PASS. 97 Vitest tests, 108 Playwright runs in installed Chrome, 30 viewport replays, lint, type generation, TypeScript with six negative checks, and whitespace checks. The bundled Headless Shell missed all six trusted tab-blur prerequisites. |
+| Integration, browser and layout | PASS. All five integrated workflows in Chromium, targeted Firefox and WebKit smoke, five supported widths, short viewport, 200% page zoom, and Chromium-emulated mobile touch. |
+| Security and dependencies | PASS. Frozen install, scoped tracked-file scan, production registry audit with zero reported advisories, and browser network and TradingView attribution checks. |
+| Public disclosure, accessibility and setup documentation | FAIL. See the [confirmed findings](qa/QA-REPORT.md#confirmed-defects). |
+| Production | BLOCKED. Standard and escalated builds hit the existing loader port restriction. `next start` found no production artifact for the reviewed revision. |
+
+## TASK-008-FIX-01 verification
+
+| Check | Result |
+| --- | --- |
+| Vitest, viewport replay, and static checks | PASS. 97 Vitest cases, 30 viewport scenarios, ESLint, Next.js route type generation, TypeScript, and whitespace checks. |
+| Full Playwright matrix | PASS. 112 runs in installed Chrome at DPR 1 and 2, including all 108 baseline runs and all six native tab-blur checks. [Reproduction commands](tasks/TASK-008.md#full-playwright-matrix-in-installed-chrome). |
+| Targeted regressions and isolated control | Both new cases passed in Chromium, Firefox, and WebKit. Both failed for the expected reasons at both DPRs in the isolated `c5af65c` control. |
+| Bundled Headless Shell | The six targeted native tab-switch tests again stopped at zero trusted `window.blur` events. A page without application code reproduced the browser-specific difference. |
+| Production | Pending local verification at the FIX-01 handoff. The user later confirmed **PASS** for the local build and smoke at [QA-008-R2 final acceptance](qa/QA-REPORT.md#qa-008-r2-final-acceptance). |
 
 ## TASK-007-FIX-02 verification
 
@@ -167,4 +191,6 @@ REVIEW-004 returned **CHANGES REQUIRED** after reproducing a spread copy that re
 
 ## Blockers and next task
 
-**TASK-008 — Integration Testing & QA** is next under Feature Freeze. Browser checks used Chromium with one pane and a hidden left axis at DPR 1 and 2. Physical touch and pen, other browser engines, long-running memory profiling, and alternative pane layouts remain **NOT VERIFIED**.
+The TASK-008 production gate is closed. [TASK-009 — Release](ROADMAP.md#7-task-009--release) is next and includes the final README and public setup check. Feature Freeze remains in effect.
+
+Physical touch and pen, physical iPhone Safari, native tab blur during chart capture in Firefox and WebKit, assistive technology announcements, full accessibility conformance, long-running memory profiling, and alternative pane layouts remain **NOT VERIFIED**. The [QA report](qa/QA-REPORT.md#not-verified) records the coverage limits.
