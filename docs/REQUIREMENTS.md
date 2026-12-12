@@ -10,6 +10,7 @@ These requirements describe the completed proof of concept. See [Project scope](
 - Support zooming and scrolling, visible time and price scales, and a crosshair.
 - Label the history as synthetic. Display the instrument, timeframe, and the OHLCV of the historical bar under the crosshair. Show the latest historical bar when the crosshair leaves history.
 - Keep candle price scaling independent of volume. Reserve the next minute without a candle or volume value, and provide a control that restores the initial time range and automatic price scaling.
+- Highlight the reserved next minute. Distinguish a forecast outside the current viewport from OHLC prices outside the practical chart interval. Keep the confirmed candle when resetting the view.
 
 ### Pattern library
 
@@ -26,18 +27,19 @@ These requirements describe the completed proof of concept. See [Project scope](
 
 ### Candle controls
 
-- Display and edit Open, High, Low, and Close. Provide sliders for body size and the upper and lower wick lengths.
+- Display and edit Open, High, Low, and Close. Provide sliders for body size and both wick lengths with a zero minimum, 0.25 step, and a held range during active input. Display exact canonical dimensions when they exceed the ordinary slider range. Use the shared direction operation, including one-tick Bullish growth from Doji.
 - Synchronize chart edits and panel edits in both directions. Provide a reset action that restores the candle's baseline parameters.
 - Accept only finite OHLC values satisfying `Low <= min(Open, Close)` and `max(Open, Close) <= High`. Allow equal prices for Doji bodies or zero-length wicks. Give clear feedback on invalid field input and keep the last valid candle while the input is invalid.
 
 ### Probability panel
 
-- Display UP, DOWN, and FLAT values supplied by demonstration data. Label the values visibly as illustrative only, with no forecast behind them.
+- Display fixed UP 62%, DOWN 25%, and FLAT 13% with **Illustrative demo data** and **Not a market forecast**. Validate the distribution before displaying its values.
 - Keep the panel's data input independent of its source so a future source can supply the same values with minimal UI changes.
 
 ## Non-functional requirements
 
 - Preserve historical OHLCV throughout placement, dragging, editing, direction changes, and reset. The editable candle has a separate lifecycle.
 - Keep interactions responsive during chart navigation and editing. React state updates must preserve the existing chart instance and its viewport.
+- Keep the chart first in the responsive layout. Place the tools beside the chart on desktop and below it on narrow screens. Verify that vertical scrolling and pattern placement still work at phone widths.
 - Provide accessible labels for inputs, sliders, and actions. Keep search and form controls keyboard-operable, with visible focus and field validation feedback.
 - Keep domain rules independently testable. Verify chart coordinates and gestures in a real browser before relying on them in the editor.

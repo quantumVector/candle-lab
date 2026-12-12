@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { ChartCandlestick } from "lucide-react";
+import { ChartCandlestick, Database } from "lucide-react";
+import { demoDistribution } from "@/entities/probability/model/demo-distribution";
 import { MarketChart } from "@/widgets/market-chart/market-chart";
+import { ProbabilityPanel } from "@/widgets/probability-panel/probability-panel";
 
 export const metadata: Metadata = {
   title: "CandleLab",
@@ -9,22 +11,28 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="min-h-dvh bg-[#0a1018] text-slate-100 [color-scheme:dark]">
-      <header className="border-b border-slate-800">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-4 sm:px-8">
-          <div className="flex items-center gap-2.5 font-sans text-base font-semibold">
-            <span className="rounded-md bg-emerald-400/10 p-1.5 text-emerald-400">
-              <ChartCandlestick size={18} aria-hidden="true" />
+    <div className="dashboard min-h-dvh font-sans">
+      <header className="border-b border-(--dashboard-border)">
+        <div className="mx-auto flex min-h-12 max-w-[1536px] items-center justify-between gap-2.5 px-2.5 sm:min-h-13 sm:px-6">
+          <div className="flex items-center gap-2 text-base font-semibold tracking-tight">
+            <span className="grid size-7 place-items-center rounded-[5px] bg-[#1a2b3e] text-(--dashboard-accent)">
+              <ChartCandlestick size={17} aria-hidden="true" />
             </span>
             CandleLab
           </div>
-          <p className="text-right text-xs font-medium text-slate-400 sm:text-sm">
+          <p className="flex items-center gap-1.5 text-xs text-(--dashboard-muted)">
+            <Database size={13} aria-hidden="true" className="shrink-0" />
             Synthetic market data
           </p>
         </div>
       </header>
-      <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-8 sm:py-8">
-        <MarketChart />
+      <main className="mx-auto max-w-[1536px] px-2.5 pt-2 pb-3 sm:px-6 sm:pt-4">
+        <MarketChart probabilities={<ProbabilityPanel distribution={demoDistribution} />} />
+        <footer className="mt-3 text-[11px] text-(--dashboard-muted)">
+          <a href="https://www.tradingview.com/" className="rounded-sm underline underline-offset-2 hover:text-(--dashboard-text)">
+            TradingView Lightweight Charts™ · Copyright (c) 2025 TradingView, Inc.
+          </a>
+        </footer>
       </main>
     </div>
   );

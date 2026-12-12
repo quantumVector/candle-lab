@@ -11,7 +11,7 @@ import {
 } from "lightweight-charts";
 import type { Store } from "jotai/vanilla";
 import { BAR_SECONDS, PRICE_STEP, type MarketBar } from "@/entities/market/model/history";
-import { FORECAST_REACH, ForecastPrimitive } from "@/features/candle-editor/chart/forecast-primitive";
+import { FORECAST_REACH, ForecastPrimitive, type ForecastVisibility } from "@/features/candle-editor/chart/forecast-primitive";
 import { bindPointerEditor } from "@/features/candle-editor/chart/pointer-controller";
 import type { PatternDropTarget } from "@/features/pattern-library/ui/use-pattern-drag";
 
@@ -47,31 +47,38 @@ export function mountMarketChart(
   history: readonly MarketBar[],
   onBarChange: (bar: MarketBar) => void,
   store: Store,
+  onVisibilityChange: (visibility: ForecastVisibility) => void,
 ): MarketChartHandle {
   const latest = history.at(-1);
   if (!latest) throw new RangeError("The market chart requires historical bars.");
 
+  const style = getComputedStyle(host);
+  const plotBackground = style.getPropertyValue("--dashboard-plot").trim();
+  const gridColor = style.getPropertyValue("--dashboard-grid").trim();
+  const borderColor = style.getPropertyValue("--dashboard-border").trim();
   const chart = createChart(host, {
     autoSize: true,
     layout: {
-      background: { type: ColorType.Solid, color: "#101925" },
-      textColor: "#a4b1c3",
+      background: { type: ColorType.Solid, color: plotBackground },
+      textColor: style.getPropertyValue("--dashboard-muted").trim(),
+      fontFamily: style.fontFamily,
+      fontSize: 11,
       attributionLogo: false,
     },
     grid: {
-      vertLines: { color: "#1b2736" },
-      horzLines: { color: "#1b2736" },
+      vertLines: { color: gridColor },
+      horzLines: { color: gridColor },
     },
     crosshair: { mode: CrosshairMode.Normal },
     handleScroll: { vertTouchDrag: false },
     leftPriceScale: { visible: false },
     rightPriceScale: {
-      borderColor: "#29384a",
+      borderColor,
       minimumWidth: 76,
       scaleMargins: { top: 0.09, bottom: 0.22 },
     },
     timeScale: {
-      borderColor: "#29384a",
+      borderColor,
       timeVisible: true,
       secondsVisible: false,
       lockVisibleTimeRangeOnResize: true,
@@ -115,7 +122,10 @@ export function mountMarketChart(
     color: close >= open ? "#33c49b80" : "#f4718080",
   })));
 
-  const forecast = new ForecastPrimitive(store, forecastTime);
+  const forecast = new ForecastPrimitive(
+    store, forecastTime, onVisibilityChange, plotBackground,
+    style.getPropertyValue("--dashboard-accent").trim(),
+  );
   candles.attachPrimitive(forecast);
   const editor = bindPointerEditor(host, chart, candles, forecast, store);
 

@@ -16,11 +16,11 @@ const cases = [
   { name: "Shooting Star", id: "shooting-star", direction: "Bearish", body: 2, upper: 8, lower: 1 },
   { name: "Spinning Top", id: "spinning-top", direction: "Bullish", body: 2, upper: 5, lower: 5 },
 ] as const;
-// Computed CIELAB values of the expected Tailwind palette in Chromium.
+// Exact colors from the approved dashboard palette.
 const previewColors = {
-  Bullish: "lab(75.0771 -60.7313 19.4147)",
-  Bearish: "lab(64.4125 63.0291 19.2068)",
-  Doji: "lab(62.8239 34.9159 -60.0512)",
+  Bullish: "rgb(68, 201, 163)",
+  Bearish: "rgb(244, 124, 139)",
+  Doji: "rgb(180, 164, 243)",
 };
 const hammer = (open: number) => [open, open + 0.75, open - 2, open + 0.5];
 const input = (page: Page, name: string) => page.getByRole("spinbutton", { name, exact: true });
@@ -183,10 +183,10 @@ test("applies all seven patterns in sequence and updates the derived metrics", a
       anchor, Math.max(anchor, close) + pattern.upper * 0.25,
       Math.min(anchor, close) - pattern.lower * 0.25, close,
     ]);
-    const metrics = page.getByRole("region", { name: "Forecast candle" });
+    const metrics = page.getByRole("region", { name: "Candle Editor" });
     await expect(metrics.getByText(pattern.direction, { exact: true })).toBeVisible();
     for (const [label, ticks] of [["Body size", pattern.body], ["Upper wick length", pattern.upper], ["Lower wick length", pattern.lower]] as const) {
-      await expect(metrics.getByText(label, { exact: true }).locator("..").locator("dd")).toHaveText((ticks * 0.25).toFixed(2));
+      await expect(metrics.locator("dt").filter({ hasText: label }).locator("..").locator("dd").first()).toHaveText((ticks * 0.25).toFixed(2));
     }
   }
 });
@@ -223,7 +223,7 @@ test("drops at the pointer Y and paints at the next-minute slot independently of
   expect(placement.dropTime).toBeLessThan(latest.time);
   expect(placement.history).toBeNull();
   expect(placement.volume).toBeNull();
-  await expect.poll(async () => hasInk(page, await forecastPoint(page, open + 0.5, 24), [22, 123, 105])).toBe(true);
+  await expect.poll(async () => hasInk(page, await forecastPoint(page, open + 0.5, 24), [68, 201, 163])).toBe(true);
 });
 
 test("rejects the price axis, time axis and coordinates outside the chart", async ({ page }) => {
@@ -432,7 +432,7 @@ test("cleans up when navigation hides the chart and accepts a new drag on return
     open: baseline[0], high: baseline[1], low: baseline[2], close: baseline[3],
   });
   await readOldCandle.dispose();
-  await expect(page.getByText(/Prices snap/)).toBeVisible();
+  await expect(page.getByText(/Bullish · Prices snap/)).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
   await expect(search(page)).toBeVisible();
@@ -462,6 +462,7 @@ test.describe("mobile pattern placement", () => {
     await expect(handle).toBeVisible();
     await expect(button(page, "Apply pattern")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    const scrollBeforeDrag = await page.evaluate(() => window.scrollY);
     const box = await handle.boundingBox();
     if (!box) throw new Error("Missing mobile drag source.");
     const x = Math.round(box.x + box.width / 2);
@@ -488,7 +489,7 @@ test.describe("mobile pattern placement", () => {
     await touch("touchCancel");
     await expect(ghost(page)).toHaveCount(0);
     await expectCandle(page, hammer(open));
-    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollBeforeDrag);
     await cdp.detach();
   });
 });
