@@ -14,13 +14,14 @@ type ChartProbe = {
   captured: () => boolean;
   releaseCapture: () => void;
   readCandle: () => Ohlc | null;
+  readRevision: () => number;
 };
 
 declare global {
   interface Window {
     editorChart?: ChartProbe;
     readEditorChart: () => ChartProbe;
-    observeEditorStore: (store: Store, read: () => Ohlc | null) => void;
+    observeEditorStore: (store: Store, readCandle: () => Ohlc | null, readRevision: () => number) => void;
     observeEditorChart: (
       chart: IChartApi, candles: ISeriesApi<"Candlestick">,
       volume: ISeriesApi<"Histogram">, time: UTCTimestamp, store: Store,
@@ -31,8 +32,10 @@ declare global {
 
 export async function observeChart(page: Page) {
   await page.addInitScript(() => {
-    const candleReaders = new WeakMap<Store, () => Ohlc | null>();
-    window.observeEditorStore = (store, read) => { candleReaders.set(store, read); };
+    const editorReaders = new WeakMap<Store, Pick<ChartProbe, "readCandle" | "readRevision">>();
+    window.observeEditorStore = (store, readCandle, readRevision) => {
+      editorReaders.set(store, { readCandle, readRevision });
+    };
     let pointerId = -1;
     window.addEventListener("pointerdown", (event) => { pointerId = event.pointerId; }, true);
     window.readEditorChart = () => {
@@ -42,14 +45,14 @@ export async function observeChart(page: Page) {
     window.observeEditorChart = (chart, candles, volume, time, store) => {
       const host = chart.chartElement().parentElement;
       if (!host) throw new Error("The chart has no host.");
-      const readCandle = candleReaders.get(store);
-      if (!readCandle) throw new Error("The chart's editor Store was not observed.");
+      const readers = editorReaders.get(store);
+      if (!readers) throw new Error("The chart's editor Store was not observed.");
       const probe: ChartProbe = {
         chart, candles, volume, time, host,
         disposedWithCapture: null,
         captured: () => host.hasPointerCapture(pointerId),
         releaseCapture: () => host.releasePointerCapture(pointerId),
-        readCandle,
+        ...readers,
       };
       window.editorChart = probe;
       const remove = chart.remove.bind(chart);
@@ -67,7 +70,8 @@ export async function observeChart(page: Page) {
     if (body.includes("function createEditorStore(")) {
       const anchor = "store.set(canonicalCandleAtom, candle);";
       if (!body.includes(anchor)) throw new Error("Missing Store observation point.");
-      body = body.replace(anchor, anchor + " window.observeEditorStore(store, () => store.get(candleAtom));");
+      body = body.replace(anchor, anchor +
+        " window.observeEditorStore(store, () => store.get(candleAtom), () => store.get(committedRevisionAtom));");
     }
     if (body.includes("function mountMarketChart(")) {
       const anchor = "let selected = latest;";

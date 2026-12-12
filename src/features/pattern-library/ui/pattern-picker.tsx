@@ -1,11 +1,10 @@
 "use client";
 
-import { ChevronDown, GripVertical } from "lucide-react";
+import { ChevronDown, GripVertical, Search } from "lucide-react";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { CANDLE_PATTERNS, type Pattern } from "@/entities/candle-pattern/model/patterns";
+import { candleDirectionColors } from "@/shared/ui/dashboard-theme";
 import type { usePatternDrag } from "./use-pattern-drag";
-
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400";
 
 export function PatternPreview({ pattern }: { pattern: Pattern }) {
   const { bodyTicks, upperWickTicks, lowerWickTicks, direction } = pattern;
@@ -13,11 +12,8 @@ export function PatternPreview({ pattern }: { pattern: Pattern }) {
   const upper = 2 * upperWickTicks;
   const lower = 2 * lowerWickTicks;
   const top = (32 - upper - body - lower) / 2;
-  const color = direction === "Bullish" ? "text-emerald-400" :
-    direction === "Bearish" ? "text-rose-400" : "text-violet-400";
-
   return (
-    <span aria-hidden="true" className={`relative block h-8 w-7 shrink-0 ${color}`} data-pattern-preview={pattern.id}>
+    <span aria-hidden="true" className="relative block h-8 w-6 shrink-0" style={{ color: candleDirectionColors[direction] }} data-pattern-preview={pattern.id}>
       <span className="absolute left-1/2 w-px -translate-x-1/2 bg-current" style={{ top, height: upper + body + lower }} />
       <span className="absolute left-1/2 w-2.5 -translate-x-1/2 rounded-[1px] bg-current" style={{
         top: top + upper - (body === 0 ? 1 : 0), height: Math.max(body, 2),
@@ -36,13 +32,13 @@ export function PatternDragPreview({ preview }: { preview: NonNullable<PatternDr
       {target && (
         <div
           data-pattern-drop={canDrop ? "ready" : "waiting"}
-          className={`absolute border-2 ${canDrop ? "border-emerald-400 bg-emerald-400/10" : "border-dashed border-emerald-400/60"}`}
+          className={`absolute border-2 ${canDrop ? "border-(--dashboard-accent) bg-[#85c6ff]/10" : "border-dashed border-[#85c6ff]/60"}`}
           style={{ left: target.left, top: target.top, width: target.width, height: target.height }}
         />
       )}
       <div
         data-pattern-ghost={pattern.id}
-        className="absolute flex h-10 w-44 items-center gap-1 rounded-md border border-emerald-500/60 bg-[#172435] px-2 text-sm font-medium text-slate-100 shadow-lg"
+        className="absolute flex min-h-10 w-44 items-center gap-1 rounded-md border border-(--dashboard-control-border) bg-[#182638] px-2 text-sm font-medium shadow-lg"
         style={{
           left: `clamp(8px, ${x + 12}px, calc(100vw - 11.5rem))`,
           top: `clamp(8px, ${y + 14}px, calc(100dvh - 3rem))`,
@@ -100,11 +96,13 @@ export function PatternPicker({ selected, onSelect, onApply, drag, error }: {
   }, [open, index]);
 
   return (
-    <section aria-label="Pattern library" className="border-b border-[#263548] bg-[#121e2b] px-3 py-2 sm:px-5">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-        <div ref={dropdown} className="relative flex min-w-0 items-center gap-2 sm:w-84">
-          <label htmlFor={id} className="shrink-0 text-xs font-medium text-slate-200">Candle pattern</label>
-          <div className="relative min-w-0 flex-1">
+    <section aria-labelledby={`${id}-heading`} className="dashboard-panel px-3 py-3 sm:px-3.5">
+      <h2 id={`${id}-heading`} className="text-[15px] font-semibold">Pattern Library</h2>
+      <div className="mt-2 grid gap-2">
+        <div ref={dropdown} className="relative min-w-0">
+          <label htmlFor={id} className="sr-only">Candle pattern</label>
+          <div className="relative">
+            <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-(--dashboard-muted)" />
             <input
               id={id}
               ref={search}
@@ -117,7 +115,7 @@ export function PatternPicker({ selected, onSelect, onApply, drag, error }: {
               aria-activedescendant={open && active ? optionId(active) : undefined}
               value={query}
               placeholder="Search patterns"
-              className={`h-9 w-full rounded-md border border-slate-700 bg-[#101925] pl-2.5 pr-8 text-sm text-slate-100 placeholder:text-slate-400 ${focusRing}`}
+              className="dashboard-input pr-8 pl-8 placeholder:text-(--dashboard-muted)"
               onFocus={() => setOpen(true)}
               onClick={() => setOpen(true)}
               onBlur={close}
@@ -149,11 +147,11 @@ export function PatternPicker({ selected, onSelect, onApply, drag, error }: {
             <ChevronDown
               aria-hidden="true"
               size={15}
-              className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-(--dashboard-muted)"
             />
           </div>
           {open && (
-            <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-[min(22rem,45dvh)] overflow-y-auto rounded-md border border-slate-700 bg-[#172435] p-1 shadow-xl">
+            <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-[min(22rem,52dvh)] overflow-y-auto rounded-md border border-(--dashboard-control-border) bg-[#182638] p-1 shadow-xl">
               <ul id={`${id}-options`} role="listbox" aria-labelledby={id}>
                 {matches.map((pattern) => (
                   <li
@@ -162,7 +160,7 @@ export function PatternPicker({ selected, onSelect, onApply, drag, error }: {
                     role="option"
                     aria-selected={selected?.id === pattern.id}
                     ref={active === pattern ? activeOption : undefined}
-                    className={`flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 hover:bg-slate-700 ${active === pattern ? "bg-slate-700 ring-1 ring-inset ring-emerald-400" : ""}`}
+                    className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 hover:bg-[#263b51] ${active === pattern ? "bg-[#263b51] ring-1 ring-inset ring-(--dashboard-focus)" : ""}`}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={(event) => {
                       select(pattern);
@@ -174,49 +172,53 @@ export function PatternPicker({ selected, onSelect, onApply, drag, error }: {
                     <PatternPreview pattern={pattern} />
                     <span>
                       <span className="block text-sm font-medium">{pattern.name}</span>
-                      <span className="block text-xs text-slate-300">{pattern.description}</span>
+                      <span className="block text-xs text-(--dashboard-muted)">{pattern.description}</span>
                     </span>
                   </li>
                 ))}
               </ul>
-              {!matches.length && <p role="status" className="p-2 text-sm text-slate-300">No matching patterns.</p>}
+              {!matches.length && <p role="status" className="p-2 text-sm text-(--dashboard-muted)">No matching patterns.</p>}
             </div>
           )}
         </div>
-        {selected && (
-          <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 items-center justify-end gap-2">
+          {selected && (
             <div
               role="group"
               aria-label={`Drag ${selected.name} to chart`}
-              className="flex min-h-9 min-w-0 touch-none cursor-grab select-none items-center gap-0.5 rounded-md border border-dashed border-slate-500 pr-2 pl-1 text-sm text-slate-100 active:cursor-grabbing"
+              className="flex min-h-11 min-w-0 flex-1 touch-none cursor-grab select-none items-center gap-0.5 rounded-[5px] border border-dashed border-(--dashboard-control-border) pr-2 pl-1.5 text-xs active:cursor-grabbing active:bg-[#212f41] sm:min-h-10"
               onPointerDown={(event) => drag.start(event, selected)}
               onPointerMove={drag.move}
               onPointerUp={drag.end}
               onPointerCancel={drag.pointerCancel}
               onLostPointerCapture={drag.lostCapture}
             >
-              <GripVertical size={14} className="shrink-0 text-slate-400" aria-hidden="true" />
+              <GripVertical size={14} className="shrink-0 text-(--dashboard-muted)" aria-hidden="true" />
               <PatternPreview pattern={selected} />
-              <span className="min-w-0 break-words">
-                <span className="block leading-4">{selected.name}</span>
-                <span className="block text-[0.6875rem] text-slate-400">Drag to chart</span>
+              <span className="min-w-0 wrap-break-word leading-tight">
+                <span className="block font-semibold">{selected.name}</span>
+                <span className="block text-[11px] text-(--dashboard-muted)">Drag to chart</span>
               </span>
             </div>
-            <button
-              type="button"
-              className={`min-h-9 min-w-24 shrink-0 cursor-pointer rounded-md border border-emerald-700 bg-emerald-950 px-2.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-900 ${focusRing}`}
-              onPointerDown={(event) => {
-                // A pointer activation supersedes pending price input in the Store.
-                if (event.isPrimary && event.button === 0) event.preventDefault();
-              }}
-              onClick={() => drag.preview ? drag.cancel() : onApply(selected)}
-            >
-              {drag.preview ? "Cancel drag" : "Apply pattern"}
-            </button>
-          </div>
-        )}
+          )}
+          <button
+            type="button"
+            disabled={!selected}
+            className="dashboard-button dashboard-button-primary shrink-0"
+            onPointerDown={(event) => {
+              // A pointer activation supersedes pending price input in the Store.
+              if (event.isPrimary && event.button === 0) event.preventDefault();
+            }}
+            onClick={() => {
+              if (drag.preview) drag.cancel();
+              else if (selected) onApply(selected);
+            }}
+          >
+            {drag.preview ? "Cancel drag" : "Apply pattern"}
+          </button>
+        </div>
       </div>
-      <p role="status" className={error ? "mt-1 text-xs text-amber-300" : "sr-only"}>{error}</p>
+      <p role="status" className={error ? "mt-1 text-xs text-(--dashboard-warning)" : "sr-only"}>{error}</p>
     </section>
   );
 }

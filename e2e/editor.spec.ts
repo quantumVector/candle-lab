@@ -8,9 +8,9 @@ type Field = (typeof fields)[number];
 const history = generateMarketHistory();
 const latest = history[history.length - 1];
 const base = [latest.close, latest.close + 2, latest.close - 1, latest.close + 1];
-const bullish = [22, 123, 105];
-const bearish = [184, 62, 96];
-const doji = [102, 83, 182];
+const bullish = [68, 201, 163];
+const bearish = [244, 124, 139];
+const doji = [180, 164, 243];
 
 const input = (page: Page, name: Field) => page.getByRole("spinbutton", { name, exact: true });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -149,7 +149,7 @@ test("syncs fields to the chart through Bullish, Bearish, Doji and coincident ze
     }).toBe(true);
   }
   for (const label of ["Body size", "Upper wick length", "Lower wick length", "Full range"]) {
-    await expect(page.locator("dt").getByText(label, { exact: true }).locator("..").locator("dd")).toHaveText("0.00");
+    await expect(page.locator("dt").filter({ hasText: label }).locator("..").locator("dd").first()).toHaveText("0.00");
   }
   const high = await forecastPoint(page, base[0], -12);
   const higher = await priceY(page, base[0] + 1);
@@ -195,7 +195,7 @@ test("plots signed price limits and keeps larger valid OHLC editable in the pane
   const large = 10 ** 15;
   await field(page, "High", large);
   await expect(input(page, "High")).toHaveValue(large.toFixed(2));
-  await expect(page.getByRole("status").filter({ hasText: "To show the candle" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Forecast outside the chart price range" })).toBeVisible();
   await expect.poll(() => paintedClose(page, base[3])).toBe(false);
   await expect.poll(async () => (await plot(page)).priceRange?.to).toBeLessThan(200);
   await field(page, "High", base[1]);

@@ -9,6 +9,7 @@ import type {
 } from "lightweight-charts";
 import type { Store } from "jotai/vanilla";
 import { candleDirection, type PriceField } from "@/entities/forecast-candle/model/candle";
+import { candleDirectionColors } from "@/shared/ui/dashboard-theme";
 import { candleAtom } from "../model/editor-store";
 import { canPlotForecast } from "./chart-price-range";
 
@@ -17,21 +18,36 @@ const BODY_HANDLE_OFFSET = 24;
 const SPLIT_WICK_OFFSET = 12;
 const WICK_SPLIT_THRESHOLD = 2 * HANDLE_RADIUS + 2;
 const STROKE_WIDTH = 1.5;
-const COLORS = { Bullish: "#167b69", Bearish: "#b83e60", Doji: "#6653b6" };
+const SLOT_HALF_WIDTH = 15;
 
 export const FORECAST_REACH = BODY_HANDLE_OFFSET + HANDLE_RADIUS;
 export type DragTarget = PriceField | "body";
+export type ForecastVisibility = "visible" | "outside-view" | "outside-price-range";
 
 type Attachment = SeriesAttachedParameter<Time, "Candlestick">;
 
 export class ForecastPrimitive implements ISeriesPrimitive<Time>, IPrimitivePaneRenderer {
   private attachment: Attachment | null = null;
   private unsubscribe: (() => void) | null = null;
+  private visibility: ForecastVisibility | null = null;
   private readonly views: readonly IPrimitivePaneView[] = [
+    {
+      zOrder: () => "normal",
+      renderer: () => ({
+        draw() {},
+        drawBackground: (target) => this.drawSlot(target),
+      }),
+    },
     { zOrder: () => "top", renderer: () => this },
   ];
 
-  constructor(private readonly store: Store, private readonly time: UTCTimestamp) {}
+  constructor(
+    private readonly store: Store,
+    private readonly time: UTCTimestamp,
+    private readonly onVisibilityChange: (visibility: ForecastVisibility) => void,
+    private readonly plotBackground: string,
+    private readonly slotColor: string,
+  ) {}
 
   attached(attachment: Attachment) {
     this.attachment = attachment;
@@ -43,6 +59,7 @@ export class ForecastPrimitive implements ISeriesPrimitive<Time>, IPrimitivePane
     this.unsubscribe?.();
     this.unsubscribe = null;
     this.attachment = null;
+    this.visibility = null;
   }
 
   paneViews() {
@@ -98,7 +115,7 @@ export class ForecastPrimitive implements ISeriesPrimitive<Time>, IPrimitivePane
     return {
       ...horizontal, high, low, handles, bodyTop, bodyBottom, height,
       top: (bodyTop + bodyBottom - height) / 2,
-      color: COLORS[candleDirection(candle)],
+      color: candleDirectionColors[candleDirection(candle)],
     };
   }
 
@@ -137,8 +154,66 @@ export class ForecastPrimitive implements ISeriesPrimitive<Time>, IPrimitivePane
     return null;
   }
 
+  private drawSlot(target: Parameters<IPrimitivePaneRenderer["draw"]>[0]) {
+    const horizontal = this.horizontalGeometry();
+    if (!horizontal) return;
+    const { x, paneWidth, paneHeight } = horizontal;
+    if (x + SLOT_HALF_WIDTH <= 0 || x - SLOT_HALF_WIDTH >= paneWidth) return;
+
+    target.useMediaCoordinateSpace(({ context }) => {
+      context.save();
+      context.globalAlpha = 0.07;
+      context.fillStyle = this.slotColor;
+      context.fillRect(x - SLOT_HALF_WIDTH, 0, SLOT_HALF_WIDTH * 2, paneHeight);
+      context.globalAlpha = 0.55;
+      context.strokeStyle = this.slotColor;
+      context.setLineDash([3, 4]);
+      context.beginPath();
+      context.moveTo(Math.floor(x) + 0.5, 0);
+      context.lineTo(Math.floor(x) + 0.5, paneHeight);
+      context.stroke();
+      context.restore();
+    });
+  }
+
+  private publishVisibility(visibility: ForecastVisibility) {
+    if (this.visibility === visibility) return;
+    this.visibility = visibility;
+    const attachment = this.attachment;
+    // Paint observes the final geometry after the chart's scale and layout updates.
+    queueMicrotask(() => {
+      if (attachment && this.attachment === attachment && this.visibility === visibility) {
+        this.onVisibilityChange(visibility);
+      }
+    });
+  }
+
+  private isInViewport(geometry: NonNullable<ReturnType<ForecastPrimitive["geometry"]>>): boolean {
+    const { x, high, low, halfWidth, top, height, handles, paneWidth, paneHeight } = geometry;
+    const stroke = STROKE_WIDTH / 2;
+    const intersects = (left: number, right: number, top: number, bottom: number) =>
+      left < paneWidth && right > 0 && top < paneHeight && bottom > 0;
+
+    return intersects(x - halfWidth - stroke, x + halfWidth + stroke, top - stroke, top + height + stroke) ||
+      intersects(x - stroke, x + stroke, high, low) ||
+      handles.some((handle) => {
+        const dx = Math.max(0, -handle.x, handle.x - paneWidth);
+        const dy = Math.max(0, -handle.y, handle.y - paneHeight);
+        return Math.hypot(dx, dy) < HANDLE_RADIUS ||
+          intersects(Math.min(x, handle.x), Math.max(x, handle.x), handle.y - stroke, handle.y + stroke);
+      });
+  }
+
   draw(target: Parameters<IPrimitivePaneRenderer["draw"]>[0]) {
+    const candle = this.store.get(candleAtom);
     const geometry = this.geometry();
+    if (candle && !canPlotForecast(candle)) {
+      this.publishVisibility("outside-price-range");
+    } else if (!geometry || !this.isInViewport(geometry)) {
+      this.publishVisibility("outside-view");
+    } else {
+      this.publishVisibility("visible");
+    }
     if (!geometry) return;
 
     const { x, high, low, bodyTop, bodyBottom, handles, halfWidth, top, height, color } = geometry;
@@ -160,7 +235,7 @@ export class ForecastPrimitive implements ISeriesPrimitive<Time>, IPrimitivePane
       }
       context.stroke();
 
-      context.fillStyle = "#eff6ff";
+      context.fillStyle = this.plotBackground;
       context.fillRect(x - halfWidth, top, halfWidth * 2, height);
       context.strokeRect(x - halfWidth, top, halfWidth * 2, height);
 
@@ -172,7 +247,7 @@ export class ForecastPrimitive implements ISeriesPrimitive<Time>, IPrimitivePane
         context.beginPath();
         context.arc(handle.x, handle.y, HANDLE_RADIUS, 0, 2 * Math.PI);
         context.fill();
-        context.fillStyle = "#fff";
+        context.fillStyle = this.plotBackground;
         context.fillText(handle.label, handle.x, handle.y);
       }
     });

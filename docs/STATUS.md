@@ -1,8 +1,12 @@
 # Project status
 
-Updated December 11, 2026.
+Updated December 12, 2026.
 
 ## Current stage
+
+**TASK-007 Dashboard UI and Candle Controls** is complete and accepted. **REVIEW-007-R3** returned **APPROVED**, confirmed all 25 criteria, and closed all REVIEW-007 and REVIEW-007-R2 findings. The independent review confirmed 97 Vitest tests, 108 Playwright runs, and 30 viewport regression scenarios. The user reported a successful local production build and smoke check. See the [TASK-007 final acceptance record](tasks/TASK-007.md#review-007-r3-final-acceptance).
+
+**Feature Freeze** is in effect. The agreed MVP functionality is implemented. Further changes are limited to defect fixes, testing, and release preparation.
 
 **TASK-006 Pattern Library and Drag and Drop** is complete and accepted. REVIEW-006 returned **APPROVED**, confirmed all 25 criteria, and reported no blocking defects. Both non-blocking P3 findings are closed. See the [TASK-006 acceptance record](tasks/TASK-006.md#review-006-final-acceptance).
 
@@ -13,6 +17,38 @@ TASK-004 Editor Domain and Jotai is complete and accepted. REVIEW-004-R2 returne
 TASK-003 Chart Foundation is complete and merged. REVIEW-003-R5 returned **APPROVED**, as recorded in the TASK-004 handoff. The main route displays 500 deterministic minute bars with OHLCV, a volume histogram on a separate scale in the same pane, and a reserved next minute. The crosshair updates the OHLCV readout, and Reset view restores the latest 80 bars, the right margin, and price autoscaling.
 
 TASK-002 is complete. Independent REVIEW-002 initially requested changes. REVIEW-002-R2 approved TASK-002-FIX-01 after confirming field commits during a drag, resize cancellation, and shared partial-visibility behavior for drawing, hit testing, and autoscale. The [spike report](research/interactive-candle-spike.md) preserves the original findings, regression checks, build history, and the non-blocking right-axis expansion observed with extreme price labels. The isolated `/spike` editor remains available.
+
+## TASK-007-FIX-02 verification
+
+| Check | Result |
+| --- | --- |
+| `pnpm test` | PASS. All 97 Vitest tests. |
+| `pnpm test:e2e` | PASS. 108 Chromium runs at DPR 1 and 2, including six new tab and pointer regression runs. |
+| Isolated controls | The pre-fix policy reproduced the overwrite at both DPRs. The blur-only fix with the former pointer ID guard rejected fresh touch input at both DPRs. |
+| `scripts/check-viewport-races.mjs` | PASS. All 30 scenarios. |
+| ESLint, Next.js type generation, TypeScript, and whitespace checks | PASS. |
+
+## TASK-007-FIX-01 verification
+
+| Check | Result |
+| --- | --- |
+| `pnpm test` | PASS. All 97 Vitest tests. |
+| `pnpm test:e2e` | PASS. 102 runs at DPR 1 and 2, including all 96 prior runs and six new regression runs. |
+| Isolated controls | All six runs failed as expected on the three pre-fix behaviors. |
+| `scripts/check-viewport-races.mjs` | PASS. All 30 scenarios. |
+| ESLint, Next.js type generation, TypeScript, and whitespace checks | PASS. |
+| Browser screenshots | Ordinary prices and long signed prices captured on desktop and mobile. |
+
+## TASK-007 verification
+
+| Check | Result |
+| --- | --- |
+| `pnpm test` | PASS. 97 tests, including the original 77 and 20 new slider range and probability contract cases. |
+| `pnpm test:e2e` | PASS. 96 runs at DPR 1 and 2, including all 76 prior runs and 20 new dashboard runs. |
+| `scripts/check-viewport-races.mjs` | PASS. All 30 scenarios, including wide-range restoration and rapid resize. |
+| `pnpm run lint`, `pnpm exec next typegen`, `pnpm exec tsc --noEmit`, `git diff --check` | PASS. |
+| Browser smoke and screenshots | PASS. Checked `/` at 320, 390, 768, 1280, and 1440 CSS px and committed a field on `/spike`. No console or page errors. |
+| Production build | Pending during initial TASK-007 verification. The user later confirmed the build and smoke check at final acceptance. |
 
 ## TASK-006 verification
 
@@ -131,4 +167,4 @@ REVIEW-004 returned **CHANGES REQUIRED** after reproducing a spread copy that re
 
 ## Blockers and next task
 
-**TASK-007 — Dashboard UI** is next. Production build verification for TASK-006 remains pending locally. The browser checks used Chromium with one pane and a hidden left axis at DPR 1 and 2. Physical touch and pen, other browser engines, long-running memory profiling, and alternative pane layouts remain **NOT VERIFIED**.
+**TASK-008 — Integration Testing & QA** is next under Feature Freeze. Browser checks used Chromium with one pane and a hidden left axis at DPR 1 and 2. Physical touch and pen, other browser engines, long-running memory profiling, and alternative pane layouts remain **NOT VERIFIED**.

@@ -36,6 +36,10 @@ function expectedDefault(width) {
   return { from: 420, to: 500 + 40 / ((width - 40) / 81) };
 }
 
+function expectedClipped(width) {
+  return { from: wide.to - (width / 0.5 - 1), to: wide.to };
+}
+
 function report(id, dpr, expected, actual) {
   const rounded = (range) => range && [Number(range.from.toFixed(4)), Number(range.to.toFixed(4))];
   console.log(JSON.stringify({ result: "PASS", id, dpr, expected: rounded(expected), actual: rounded(actual) }));
@@ -239,7 +243,7 @@ async function runSequence(browser, dpr, [id, setup, actions, result]) {
       } else if (action === "resize") {
         finalActionEventIndex = before.ranges.length;
         await resizeBeforeDraw(page, 320);
-        expected = { from: wide.to - (210 / 0.5 - 1), to: wide.to };
+        expected = expectedClipped((await read(page)).width);
         continue;
       }
 
@@ -280,8 +284,9 @@ async function checkResize(browser, dpr) {
     const initial = await read(page);
     for (const width of [390, 320, 768, 1440]) {
       await resize(page, width);
-      const range = width === 320 ? { from: 85, to: 504 } : wide;
-      assert.ok(sameRange((await read(page)).range, range));
+      const actual = await read(page);
+      const range = width === 320 ? expectedClipped(actual.width) : wide;
+      assert.ok(sameRange(actual.range, range));
     }
     assert.equal((await read(page)).writes - initial.writes, 1);
     for (let round = 0; round < 6; round++) {
