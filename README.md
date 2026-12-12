@@ -52,7 +52,7 @@ The [engineering case study](docs/CASE-STUDY.md) explains the trade-offs and rev
 
 ## Getting Started
 
-Use Node.js 24.x, the target for the next Vercel deployment, and pnpm 12.10.1, as pinned in [`package.json`](package.json). No application environment variables are required. A fresh build may need network access for the Geist fonts fetched by `next/font`.
+Use Node.js 24.x to match the verified Vercel production environment. Use pnpm 12.10.1, as pinned in [`package.json`](package.json). No application environment variables are required. A fresh build may need network access for the Geist fonts fetched by `next/font`.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -61,7 +61,7 @@ pnpm run dev
 
 Open [the Dashboard](http://localhost:3000/) or [the Technical Spike](http://localhost:3000/spike). The production commands are `pnpm run build` followed by `pnpm run start`. See the [Vercel instructions](docs/tasks/TASK-009.md#vercel-deployment-instructions) for the hosted build settings and smoke checklist.
 
-The first verified public deployment used Node.js 26.x and passed the hosted smoke checklist. Node.js 24.x and the updated sharing metadata will be verified on the next Vercel deployment. [Release verification](docs/tasks/TASK-009.md#task-009-b-final--release-metadata-and-environment-alignment)
+The first verified public deployment used Node.js 26.x and passed the hosted smoke checklist. TASK-009-B approved the follow-up deployment on Node.js 24.x after verifying the published sharing metadata and running a targeted browser smoke check. [Final release acceptance](docs/tasks/TASK-009.md#task-009-b-final-acceptance)
 
 ## Testing & Quality Assurance
 

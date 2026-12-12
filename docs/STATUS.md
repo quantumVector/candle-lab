@@ -2,11 +2,34 @@
 
 Updated December 12, 2026.
 
-## Current stage
+## Project closure
 
-**TASK-009-B production verification is complete for `70d14f1bc8c06335b0ad98197ae39726b7defc2c`.** The [live demo](https://candle-lab-alpha.vercel.app/) passed the full hosted smoke on `/` and `/spike` in Chrome, including desktop and emulated mobile layout at 1440 and 390 CSS px. The exercised flows produced zero application errors or failed requests. This first verified public deployment used Node.js 26.x. See the [deployment and smoke record](tasks/TASK-009.md#task-009-b--deployment).
+**COMPLETED.** The owner accepted all stages from TASK-001 through TASK-009. REVIEW-009-C-R2 approved TASK-009-C and closed the remaining portfolio findings. Feature Freeze remains in effect. [Final portfolio acceptance](tasks/TASK-009.md#review-009-c-r2-final-acceptance) · [Roadmap](ROADMAP.md)
 
-**TASK-009-B-FINAL passed local verification on Node.js 24.24.0.** Both routes serve canonical URLs, Open Graph and X card metadata, and a shared [1200 × 630 social preview](../public/social-preview.png) showing the Dashboard. ESLint, typegen, TypeScript, all 97 Vitest tests, the production build, and metadata checks passed. The Node.js 24.x setting and published metadata still need verification on Vercel after the next deployment. See the [local verification record](tasks/TASK-009.md#local-production-verification).
+### Final results
+
+- The accepted MVP delivers a responsive candlestick dashboard with 500 synthetic one-minute bars, a volume chart, seven candle patterns, and one editable next candle. Chart gestures, OHLC fields, and sliders share a transactional editor. The isolated Technical Spike remains available at `/spike`. [Live demo](https://candle-lab-alpha.vercel.app/) · [Case study](CASE-STUDY.md)
+- The accepted QA record includes 97 Vitest tests, 112 Playwright runs in installed Chrome at two device pixel ratios, and 30 viewport regression scenarios. TASK-009-B approved the Vercel deployment at `70557ce2c398881ef9befd4ef7518015d044ca58` on Node.js 24.x after verifying both routes, the hosted smoke flows, the sharing metadata, and the social preview. [QA acceptance](qa/QA-REPORT.md#qa-008-r2-final-acceptance) · [Deployment acceptance](tasks/TASK-009.md#task-009-b-final-acceptance)
+- The approved portfolio package includes bilingual Upwork copy, two covers, five gallery images, a 56-second recording script, an engineering summary, and three bilingual proposal templates. [Portfolio handoff](tasks/TASK-009.md#task-009-c--portfolio--presentation)
+
+### Known limitations
+
+- Market history is synthetic and the probability values are fixed examples. The editor supports one in-session candle. Reloading restores its baseline. Plotting is limited to OHLC within ±1,000,000, while the editor panel accepts valid prices beyond the chart interval. [Product limitations](../README.md#known-limitations) · [Data disclaimer](../README.md#data-disclaimer)
+- Direct canvas editing uses a pointer. Pattern Apply and the form controls provide a keyboard editing path. Coverage gaps include physical touch and pen, physical iPhone Safari, native tab blur during chart capture in Firefox and WebKit, assistive technology announcements, full accessibility conformance, long-running memory profiling, and alternative pane layouts. [QA coverage limits](qa/QA-REPORT.md#not-verified)
+
+### Pending owner actions
+
+1. Publish the approved Upwork Portfolio entry after checking the draft preview and its links. [Publication instructions](portfolio/UPWORK.md#publication-instructions)
+2. Record and edit the demo video using the approved 56-second script. [Recording plan](portfolio/DEMO-SCRIPT.md)
+3. Adapt the three proposal templates to specific jobs and send proposals from the owner's account. [Proposal templates](portfolio/PROPOSALS.md)
+
+## Development and acceptance history
+
+The implementation and the reasons for design choices are recorded in the [architecture](ARCHITECTURE.md) and [decision log](DECISIONS.md).
+
+**TASK-009-B is closed as APPROVED.** The current [production deployment](https://candle-lab-alpha.vercel.app/) uses Node.js 24.x and matches GitHub `main` at `70557ce2c398881ef9befd4ef7518015d044ca58`. Both routes and the 1200 × 630 social preview returned HTTP 200. Canonical, Open Graph, X, and the targeted Chrome smoke passed. See the [final acceptance](tasks/TASK-009.md#task-009-b-final-acceptance).
+
+The first verified public deployment at `70d14f1` used Node.js 26.x and passed the full hosted smoke on both routes, including 1440 and 390 CSS px layouts. The metadata follow-up passed local checks on Node.js 24.24.0, including all 97 Vitest tests and the production build. [First hosted smoke](tasks/TASK-009.md#public-smoke-results), [local verification](tasks/TASK-009.md#local-production-verification)
 
 **TASK-009-A is complete.** **REVIEW-009-A** returned **APPROVED** for the working tree on `feat/release` based on `60c483b`. QA-008-03 is closed. The independent review confirmed the local production build and smoke on both routes, 97 Vitest tests, 112 Playwright runs in installed Chrome, 30 viewport replays, and static checks. The documented Vercel install and build commands passed locally on Node.js 24.24.0 with pnpm 12.10.1. See the [final acceptance record](tasks/TASK-009.md#review-009-a-final-acceptance).
 
@@ -195,12 +218,6 @@ REVIEW-004 returned **CHANGES REQUIRED** after reproducing a spread copy that re
 - PASS at DPR 1 and 2. All 12 sequences, including unmount from both Restore and Reset, passed the deterministic browser replay. No obsolete range was published after releasing the held draw. Ordinary wide restoration, rapid resize, and the adaptive default also passed.
 - The [FIX-04 record](tasks/TASK-003.md#task-003-fix-04) contains the expected and actual ranges, the replay command, and the queue contract. Lint, route type generation, TypeScript, and whitespace checks passed. Production validation remains with the local terminal.
 
-## Blockers and next task
+## Public repository preparation
 
 The public repository cleanup verified that WebStorm project files are ignored and excluded from the Git index. It checked tracked files, locally available Git history, and image contents and metadata. ESLint, TypeScript, all 97 Vitest tests, Markdown links in the updated documents, and staged and unstaged whitespace checks passed.
-
-The owner will select Node.js 24.x in Vercel. The next release checkpoint is to confirm the new revision and verify the live metadata and social preview. [Post-deployment verification](tasks/TASK-009.md#post-deployment-verification)
-
-[TASK-009-C](tasks/TASK-009.md#task-009-c--portfolio--presentation) requires separate approval. Feature Freeze remains in effect.
-
-Physical touch and pen, physical iPhone Safari, native tab blur during chart capture in Firefox and WebKit, assistive technology announcements, full accessibility conformance, long-running memory profiling, and alternative pane layouts remain **NOT VERIFIED**. The [QA report](qa/QA-REPORT.md#not-verified) records the coverage limits.

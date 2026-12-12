@@ -75,11 +75,11 @@ December 12, 2026. **APPROVED** for the TASK-009-A working tree on `feat/release
 
 ## TASK-009-B — Deployment
 
-December 12, 2026. **PASS** for production revision and the hosted browser smoke checklist. This record describes the first verified public deployment. See the [release follow-up](#task-009-b-final--release-metadata-and-environment-alignment) for the updated sharing metadata and Node.js target.
+**APPROVED** on December 12, 2026. The [final acceptance](#task-009-b-final-acceptance) records the current production revision. The sections below preserve the first public deployment and its full hosted smoke results.
 
 ### Production revision and environment
 
-[Vercel Deployment Details](https://vercel.com/quantumvector-6584s-projects/candle-lab/B9Dga7moreDJsNrbM8T3WfLqKqMU) shows **Ready**, **Production**, and **Current** for `dpl_B9Dga7moreDJsNrbM8T3WfLqKqMU`. It lists `candle-lab-alpha.vercel.app` under Domains and `main` at [`70d14f1bc8c06335b0ad98197ae39726b7defc2c`](https://github.com/quantumVector/candle-lab/commit/70d14f1bc8c06335b0ad98197ae39726b7defc2c) under Source. The [GitHub commit status](https://api.github.com/repos/quantumVector/candle-lab/commits/70d14f1bc8c06335b0ad98197ae39726b7defc2c/status) links the same successful deployment. This SHA matches the public release revision on `main`. The comparison with the accepted release merge `1661923` contains repository presentation and cleanup changes.
+[Vercel Deployment Details](https://vercel.com/quantumvector-6584s-projects/candle-lab/B9Dga7moreDJsNrbM8T3WfLqKqMU) showed **Ready**, **Production**, and **Current** for `dpl_B9Dga7moreDJsNrbM8T3WfLqKqMU` at the first smoke check. It listed `candle-lab-alpha.vercel.app` under Domains and `main` at [`70d14f1bc8c06335b0ad98197ae39726b7defc2c`](https://github.com/quantumVector/candle-lab/commit/70d14f1bc8c06335b0ad98197ae39726b7defc2c) under Source. The [GitHub commit status](https://api.github.com/repos/quantumVector/candle-lab/commits/70d14f1bc8c06335b0ad98197ae39726b7defc2c/status) links the same successful deployment. This SHA matched the public release revision on `main` at that check. The comparison with the accepted release merge `1661923` contains repository presentation and cleanup changes.
 
 Vercel used the documented pinned install and build commands, pnpm `12.10.1`, and Next.js `16.5.0`. The build prerendered both routes and finished with two npm warnings about the `cache-dir` environment setting. Deployment Settings showed Node.js `26.x` for this deployment. The exact deployed Node.js patch version was not verified.
 
@@ -112,7 +112,7 @@ Both routes serve distinct titles and descriptions in the initial HTML, with mat
 
 The root layout declares the production metadata base and application name. Each page declares a complete canonical, Open Graph, and X metadata object for its own route. Both pages use the same [1200 × 630 social preview](../../public/social-preview.png), composed from the actual [Dashboard screenshot](../assets/dashboard-desktop.png), with alternative text that describes the Dashboard shown in the image.
 
-Node.js 24.x is the agreed target for Vercel. The owner will set it separately. The first verified public deployment used Node.js 26.x and its smoke results are recorded above.
+Node.js 24.x is the agreed target for Vercel. The owner updated the Vercel setting, and final acceptance confirmed it on the new deployment. The first verified public deployment used Node.js 26.x and its smoke results are recorded above.
 
 ### Local production verification
 
@@ -133,6 +133,42 @@ December 12, 2026. Verified with Node.js 24.24.0, pnpm 12.10.1, and Next.js 16.5
 2. Direct-load `/` and `/spike` and verify the title, description, canonical, Open Graph, and X tags in the initial HTML. Each route must have exactly one canonical and one `og:url` matching its public URL.
 3. Fetch the shared image at its absolute public URL and confirm HTTP 200, `image/png`, 1200 × 630 pixels, and descriptive alt text in both sets of tags. Verify the rendered sharing card and record the deployed SHA and results.
 
+### TASK-009-B final acceptance
+
+December 12, 2026. **APPROVED** for [`70557ce2c398881ef9befd4ef7518015d044ca58`](https://github.com/quantumVector/candle-lab/commit/70557ce2c398881ef9befd4ef7518015d044ca58). TASK-009-B is closed.
+
+| Check | Result |
+| --- | --- |
+| Production revision | **PASS**. Vercel shows deployment `dpl_A4BLbQfuR8jcNQuR2qL6toLe1gWu` as Ready, Production, and Current, with `candle-lab-alpha.vercel.app` assigned. Source and GitHub's current `main` resolve to the same full SHA as the local `main` and `origin/main`. GitHub reports a successful Vercel status for that SHA. [Deployment details](https://vercel.com/quantumvector-6584s-projects/candle-lab/A4BLbQfuR8jcNQuR2qL6toLe1gWu), [GitHub main](https://github.com/quantumVector/candle-lab/tree/main) |
+| Vercel environment | **PASS**. Deployment Settings shows Node.js 24.x for the current production deployment. |
+| Public responses | **PASS**. [Dashboard](https://candle-lab-alpha.vercel.app/), [Technical Spike](https://candle-lab-alpha.vercel.app/spike), and the [social preview](https://candle-lab-alpha.vercel.app/social-preview.png) returned HTTP 200 directly. |
+| Canonical, Open Graph, and X | **PASS**. Both routes served one canonical matching their own `og:url`, route-specific titles and descriptions, `og:type=website`, the CandleLab site name, and an X `summary_large_image` card. The initial HTML had one instance of each checked tag for generic, Twitterbot, and Facebook crawler user agents. The Open Graph and X image tags use the absolute production image URL, matching dimensions and media type, and descriptive alt text. The application name and favicon matched the release. |
+| Published preview | **PASS**. The response is `image/png`, decodes in Chrome at 1200 × 630 pixels, and matches the repository PNG byte for byte. The Vercel preview showed each route's title and the shared brand image. [Vercel Open Graph preview](https://vercel.com/quantumvector-6584s-projects/candle-lab/A4BLbQfuR8jcNQuR2qL6toLe1gWu/og) |
+| Targeted browser smoke | **PASS** in Google Chrome 158.0.8127.108. On the Dashboard, applying and dropping Hammer, dragging the forecast, and resetting the candle updated the OHLC fields as expected. On the Spike, the High edit committed from 93.25 to 94.50 and wheel zoom changed the time axis. The exercised flows had zero application errors, failed requests, or HTTP errors. |
+
 ## TASK-009-C — Portfolio & Presentation
 
-Pending hosted release verification and separate approval. Use the live demo, case study, and five screenshots to prepare the portfolio presentation. Record the final materials and links.
+December 12, 2026. **APPROVED** by [REVIEW-009-C-R2](#review-009-c-r2-final-acceptance). The portfolio package uses the approved [production demo](https://candle-lab-alpha.vercel.app/) at `70557ce` and positions CandleLab as an independent frontend project focused on interactive financial visualization, React, and TypeScript.
+
+| Material | Deliverable |
+| --- | --- |
+| Upwork portfolio copy | [English fields and extended description, Russian translation, captions, and publication instructions](../portfolio/UPWORK.md). Official limits were confirmed. Title 42/70, role 69/100, description 463/600 after FIX-01, and five skill tags. |
+| Covers | [1600 × 1200 for Upwork](../portfolio/assets/cover-1600x1200.png) and [1920 × 1080 for widescreen](../portfolio/assets/cover-1920x1080.png). Both use the live Dashboard and carry forward the release social preview style. Readability was checked at 320 px wide. |
+| Gallery | [Five presentation images with captions](../portfolio/UPWORK.md#media-and-upload-order) taken from the live Dashboard in Chrome. The gallery shows the desktop, an active candle edit, a real pattern drag, synchronized OHLC controls, and two scroll positions at an emulated 390 CSS px width. |
+| Demo video | [56-second silent shot list and OBS setup for macOS](../portfolio/DEMO-SCRIPT.md). Recording and editing are pending. |
+| Engineering summary | [Architecture, interaction design, accepted QA evidence, and the AI-assisted workflow](../portfolio/ENGINEERING-SUMMARY.md). |
+| Freelance proposals | [Three English templates with Russian translations](../portfolio/PROPOSALS.md) for fintech dashboards, interactive React applications, and custom chart interactions. |
+
+Package verification passed for Markdown links, field lengths, all seven PNG dimensions, the 56-second shot list, and `git diff --check`. Upwork preview, link acceptance, publication, and proposal submission remain with the owner. Video recording is pending. Feature Freeze remains in effect.
+
+### TASK-009-C-FIX-01
+
+REVIEW-009-C returned **CHANGES REQUIRED** and requested a revised Upwork description that makes the developer's contribution clear. FIX-01 uses the owner's English copy and updates the Russian translation. The third proposal identifies the Lightweight Charts series primitive and explains that users can resume panning and zooming after releasing a handle. The README and case study now reference the approved Node.js 24.x deployment. [Upwork copy](../portfolio/UPWORK.md#project-description-463600), [third proposal](../portfolio/PROPOSALS.md#data-visualization-and-custom-chart-interactions), [deployment acceptance](#task-009-b-final-acceptance)
+
+Field limits, translation alignment, Markdown links, and `git diff --check` passed at the FIX-01 handoff.
+
+### REVIEW-009-C-R2 final acceptance
+
+December 12, 2026. **APPROVED.** The owner accepted the final portfolio corrections and confirmed that all blocking findings are closed. TASK-009-C is closed, and all project stages from TASK-001 through TASK-009 are accepted. CandleLab is **COMPLETED**. Feature Freeze remains in effect. [Project results and known limitations](../STATUS.md#project-closure)
+
+Upwork Portfolio publication, video recording, and proposal submission remain pending. [Pending owner actions](../STATUS.md#pending-owner-actions)

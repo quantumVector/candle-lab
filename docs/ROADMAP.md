@@ -1,14 +1,16 @@
 # Roadmap
 
+**COMPLETED.** All stages from TASK-001 through TASK-009 are accepted. Feature Freeze remains in effect. [Project closure](STATUS.md#project-closure)
+
 | Stage | Outcome |
 | --- | --- |
-| 1. TASK-001, project context | Review the starter and dependencies. Establish project scope, requirements, architecture, decisions, agent rules, and current status. |
+| 1. TASK-001, project context | Completed. Reviewed the starter and dependencies and established the project scope, requirements, architecture, decisions, agent rules, and status. |
 | 2. TASK-002, Technical Spike | Completed. REVIEW-002-R2 approved the spike and the three TASK-002-FIX-01 fixes. |
 | 3. TASK-003, chart foundation | Completed. REVIEW-003-R5 approved the chart foundation and the viewport fixes. |
 | 4. Candle editing and pattern placement | Completed. TASK-004 and TASK-005 were approved. REVIEW-006 approved the searchable pattern picker, Apply, and chart drop. |
 | 5. TASK-007, Dashboard UI and Candle Controls | Completed. REVIEW-007-R3 approved all 25 criteria and closed all findings. Feature Freeze is in effect. |
 | 6. TASK-008 — Integration Testing & QA | Completed. QA-008-R2 returned **APPROVED**. The user confirmed the local production build and smoke. TASK-009-A closed QA-008-03. |
-| 7. TASK-009 — Release | TASK-009-A is complete. TASK-009-B confirmed the public deployment revision and passed the hosted smoke. The next deployment will verify the final sharing metadata and Node.js 24.x. |
+| 7. TASK-009 — Release | **APPROVED**. Release preparation and production verification are complete. REVIEW-009-C-R2 approved the portfolio package. |
 
 ## 2. Technical Spike
 
@@ -48,6 +50,8 @@ Feature Freeze remains in effect. The [release task](tasks/TASK-009.md) tracks t
 | Stage | Deliverables and gate |
 | --- | --- |
 | [TASK-009-A — Release Preparation](tasks/TASK-009.md#task-009-a--release-preparation) | Completed. [REVIEW-009-A](tasks/TASK-009.md#review-009-a-final-acceptance) approved the release materials, closed QA-008-03, and confirmed the local production build and smoke. |
-| [TASK-009-B — Deployment](tasks/TASK-009.md#task-009-b--deployment) | The first verified public deployment at `70d14f1` used Node.js 26.x and passed the hosted smoke on both routes. |
-| [TASK-009-B-FINAL — Release Metadata and Environment Alignment](tasks/TASK-009.md#task-009-b-final--release-metadata-and-environment-alignment) | Route-specific sharing metadata and the dashboard social preview passed local production verification on Node.js 24.24.0. The owner will select Node.js 24.x in Vercel. Hosted verification is pending. |
-| [TASK-009-C — Portfolio & Presentation](tasks/TASK-009.md#task-009-c--portfolio--presentation) | Portfolio presentation using the live demo and the case study. Pending hosted release verification and separate approval. |
+| [TASK-009-B — Deployment](tasks/TASK-009.md#task-009-b--deployment) | **APPROVED**. The first deployment at `70d14f1` passed the full hosted smoke on Node.js 26.x. The [final acceptance](tasks/TASK-009.md#task-009-b-final-acceptance) confirmed the current deployment at `70557ce` on Node.js 24.x and passed the targeted smoke. |
+| [TASK-009-B-FINAL — Release Metadata and Environment Alignment](tasks/TASK-009.md#task-009-b-final--release-metadata-and-environment-alignment) | Complete. Both routes passed the final hosted canonical, Open Graph, X metadata, and social preview checks. |
+| [TASK-009-C — Portfolio & Presentation](tasks/TASK-009.md#task-009-c--portfolio--presentation) | **APPROVED** by [REVIEW-009-C-R2](tasks/TASK-009.md#review-009-c-r2-final-acceptance). Upwork copy, covers, gallery, demo script, engineering summary, and proposal templates are accepted. |
+
+Upwork publication, video recording, and proposal submission remain pending owner actions. [Owner handoff](STATUS.md#pending-owner-actions)
