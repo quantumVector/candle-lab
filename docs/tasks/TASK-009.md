@@ -75,7 +75,9 @@ December 12, 2026. **APPROVED** for the TASK-009-A working tree on `feat/release
 
 ## TASK-009-B — Deployment
 
-Next stage after the approved REVIEW-009-A. Publication requires separate authorization. Configure Vercel, deploy the approved revision, and record the hosted smoke results. Add the verified Live Demo URL to the README and resolve URL-dependent metadata against the actual production origin.
+The [public CandleLab demo](https://candle-lab-alpha.vercel.app/) is online and listed in the README. On December 12, 2026, direct HTTP requests to `/` and `/spike` both returned 200. The returned HTML included route-specific titles, descriptions, text Open Graph tags, favicon and stylesheet links, and synthetic-data disclosures. The dashboard also included the illustrative probabilities label and TradingView attribution.
+
+TASK-009-B remains open for confirmation of the deployed Git revision and completion of the [hosted browser smoke checklist](#hosted-smoke-checklist). Canonical URLs and URL-dependent Open Graph metadata are pending.
 
 ## TASK-009-C — Portfolio & Presentation
 

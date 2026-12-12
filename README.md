@@ -4,7 +4,7 @@ CandleLab is an interactive candlestick editor for exploring synthetic OHLCV his
 
 ## Live Demo
 
-The public demo link will be added after deployment. The [local setup](#getting-started) runs both application routes.
+Open the [CandleLab live demo](https://candle-lab-alpha.vercel.app/).
 
 ## Product Overview
 
@@ -91,6 +91,8 @@ The project used AI agents in Developer, Reviewer, and QA roles. The Developer w
 
 All OHLCV history is synthetic. The editable candle models a user-defined scenario. The UP, DOWN, and FLAT percentages are fixed illustrative values. CandleLab has no predictive model, live market feed, or trading integration.
 
-## License
+## Copyright
 
-This repository has no project-level license file. The dashboard includes TradingView Lightweight Charts attribution.
+© 2026 CandleLab. All rights reserved.
+
+The dashboard includes TradingView Lightweight Charts attribution.

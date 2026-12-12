@@ -17,7 +17,7 @@ The prototype shows synthetic OHLCV history and a volume histogram. A user picks
 | Styling and icons | Tailwind CSS, Lucide React |
 | Package management | pnpm |
 
-Later stages plan to use Vitest for unit tests, Playwright for end-to-end tests, and Vercel for hosting. Radix UI is optional if a concrete UI need arises. [Status](STATUS.md) records the verified local setup.
+The project uses Vitest for unit tests and Playwright for end-to-end tests. The demo is hosted on Vercel. See [project status](STATUS.md) for verification results.
 
 ## Out of scope
 

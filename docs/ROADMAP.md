@@ -7,8 +7,8 @@
 | 3. TASK-003, chart foundation | Completed. REVIEW-003-R5 approved the chart foundation and the viewport fixes. |
 | 4. Candle editing and pattern placement | Completed. TASK-004 and TASK-005 were approved. REVIEW-006 approved the searchable pattern picker, Apply, and chart drop. |
 | 5. TASK-007, Dashboard UI and Candle Controls | Completed. REVIEW-007-R3 approved all 25 criteria and closed all findings. Feature Freeze is in effect. |
-| 6. TASK-008 — Integration Testing & QA | Completed. QA-008-R2 returned **APPROVED**. The user confirmed the local production build and smoke. QA-008-03 carried forward to TASK-009-A. |
-| 7. TASK-009 — Release | TASK-009-A is complete. REVIEW-009-A returned **APPROVED**. TASK-009-B — Deployment is next. |
+| 6. TASK-008 — Integration Testing & QA | Completed. QA-008-R2 returned **APPROVED**. The user confirmed the local production build and smoke. TASK-009-A closed QA-008-03. |
+| 7. TASK-009 — Release | TASK-009-A is complete. The public Vercel demo is online. TASK-009-B awaits deployment revision confirmation and full hosted smoke verification. |
 
 ## 2. Technical Spike
 
@@ -48,5 +48,5 @@ Feature Freeze remains in effect. The [release task](tasks/TASK-009.md) tracks t
 | Stage | Deliverables and gate |
 | --- | --- |
 | [TASK-009-A — Release Preparation](tasks/TASK-009.md#task-009-a--release-preparation) | Completed. [REVIEW-009-A](tasks/TASK-009.md#review-009-a-final-acceptance) approved the release materials, closed QA-008-03, and confirmed the local production build and smoke. |
-| [TASK-009-B — Deployment](tasks/TASK-009.md#task-009-b--deployment) | Next. Vercel deployment, hosted smoke, and verified demo URL. Awaiting authorization to publish. |
-| [TASK-009-C — Portfolio & Presentation](tasks/TASK-009.md#task-009-c--portfolio--presentation) | Portfolio presentation using the live demo and the case study. Pending deployment and separate approval. |
+| [TASK-009-B — Deployment](tasks/TASK-009.md#task-009-b--deployment) | The public URL is verified on both routes. Deployment revision confirmation, full browser smoke, and URL-dependent sharing metadata are pending. |
+| [TASK-009-C — Portfolio & Presentation](tasks/TASK-009.md#task-009-c--portfolio--presentation) | Portfolio presentation using the live demo and the case study. Pending TASK-009-B acceptance and separate approval. |
