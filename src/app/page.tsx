@@ -1,13 +1,7 @@
-import type { Metadata } from "next";
 import { ChartCandlestick, Database } from "lucide-react";
 import { demoDistribution } from "@/entities/probability/model/demo-distribution";
 import { MarketChart } from "@/widgets/market-chart/market-chart";
 import { ProbabilityPanel } from "@/widgets/probability-panel/probability-panel";
-
-export const metadata: Metadata = {
-  title: "CandleLab",
-  description: "Explore synthetic minute candles and volume in an interactive financial chart.",
-};
 
 export default function Home() {
   return (

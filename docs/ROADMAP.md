@@ -7,8 +7,8 @@
 | 3. TASK-003, chart foundation | Completed. REVIEW-003-R5 approved the chart foundation and the viewport fixes. |
 | 4. Candle editing and pattern placement | Completed. TASK-004 and TASK-005 were approved. REVIEW-006 approved the searchable pattern picker, Apply, and chart drop. |
 | 5. TASK-007, Dashboard UI and Candle Controls | Completed. REVIEW-007-R3 approved all 25 criteria and closed all findings. Feature Freeze is in effect. |
-| 6. TASK-008 — Integration Testing & QA | Completed. QA-008-R2 returned **APPROVED**. The user confirmed the local production build and smoke. **READY FOR RELEASE PREPARATION**. |
-| 7. TASK-009 — Release | Next. Prepare the validated demo for Vercel and complete the README and public setup check. |
+| 6. TASK-008 — Integration Testing & QA | Completed. QA-008-R2 returned **APPROVED**. The user confirmed the local production build and smoke. QA-008-03 carried forward to TASK-009-A. |
+| 7. TASK-009 — Release | TASK-009-A is complete. REVIEW-009-A returned **APPROVED**. TASK-009-B — Deployment is next. |
 
 ## 2. Technical Spike
 
@@ -37,10 +37,16 @@ REVIEW-007-R3 approved [TASK-007](tasks/TASK-007.md#review-007-r3-final-acceptan
 
 ## 6. TASK-008 — Integration Testing & QA
 
-QA-008-R2 approved TASK-008-FIX-01 and closed QA-008-01 and QA-008-02. The user confirmed the local production build and smoke on the accepted working tree. The project is **READY FOR RELEASE PREPARATION**. The [final QA record](qa/QA-REPORT.md#qa-008-r2-final-acceptance) includes the verification results and coverage limits.
+QA-008-R2 approved TASK-008-FIX-01 and closed QA-008-01 and QA-008-02. The user confirmed the local production build and smoke on the accepted working tree. The [final QA record](qa/QA-REPORT.md#qa-008-r2-final-acceptance) includes the verification results, coverage limits, and deferral of QA-008-03 to TASK-009.
 
 **Feature Freeze** is in effect. The agreed MVP functionality is implemented. Further changes are limited to defect fixes, testing, and release preparation.
 
 ## 7. TASK-009 — Release
 
-Prepare the validated demo for Vercel. Complete the public README and repository setup check carried forward from QA-008-03. Feature Freeze remains in effect.
+Feature Freeze remains in effect. The [release task](tasks/TASK-009.md) tracks three stages.
+
+| Stage | Deliverables and gate |
+| --- | --- |
+| [TASK-009-A — Release Preparation](tasks/TASK-009.md#task-009-a--release-preparation) | Completed. [REVIEW-009-A](tasks/TASK-009.md#review-009-a-final-acceptance) approved the release materials, closed QA-008-03, and confirmed the local production build and smoke. |
+| [TASK-009-B — Deployment](tasks/TASK-009.md#task-009-b--deployment) | Next. Vercel deployment, hosted smoke, and verified demo URL. Awaiting authorization to publish. |
+| [TASK-009-C — Portfolio & Presentation](tasks/TASK-009.md#task-009-c--portfolio--presentation) | Portfolio presentation using the live demo and the case study. Pending deployment and separate approval. |
