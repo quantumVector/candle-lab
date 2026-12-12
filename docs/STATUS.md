@@ -4,7 +4,9 @@ Updated December 12, 2026.
 
 ## Current stage
 
-**READY FOR RELEASE PREPARATION.** TASK-008 is complete. **QA-008-R2** returned **APPROVED** for the TASK-008-FIX-01 working tree on `feat/integration-qa`, based on `c5af65c`. QA-008-01 and QA-008-02 are closed. The user confirmed a successful local production build and smoke check on the accepted working tree. QA-008-03, the README and public setup check, was deferred by agreement to [TASK-009 — Release](ROADMAP.md#7-task-009--release), the next stage. See the [final acceptance](tasks/TASK-008.md#qa-008-r2-final-acceptance) and [QA report](qa/QA-REPORT.md#qa-008-r2-final-acceptance).
+**TASK-009-A is complete.** **REVIEW-009-A** returned **APPROVED** for the working tree on `feat/release` based on `60c483b`. QA-008-03 is closed. The independent review confirmed the local production build and smoke on both routes, 97 Vitest tests, 112 Playwright runs in installed Chrome, 30 viewport replays, and static checks. The documented Vercel install and build commands passed locally on Node.js 24.24.0 with pnpm 12.10.1. See the [final acceptance record](tasks/TASK-009.md#review-009-a-final-acceptance).
+
+**TASK-008 is complete.** **QA-008-R2** returned **APPROVED** for the TASK-008-FIX-01 working tree on `feat/integration-qa`, based on `c5af65c`. QA-008-01 and QA-008-02 are closed. The user confirmed a successful local production build and smoke check on the accepted working tree. QA-008-03, the README and public setup check, was deferred by agreement to TASK-009 and closed in TASK-009-A. See the [final QA acceptance](tasks/TASK-008.md#qa-008-r2-final-acceptance) and [QA report](qa/QA-REPORT.md#qa-008-r2-final-acceptance).
 
 **TASK-007 Dashboard UI and Candle Controls** is complete and accepted. **REVIEW-007-R3** returned **APPROVED**, confirmed all 25 criteria, and closed all REVIEW-007 and REVIEW-007-R2 findings. The independent review confirmed 97 Vitest tests, 108 Playwright runs, and 30 viewport regression scenarios. The user reported a successful local production build and smoke check. See the [TASK-007 final acceptance record](tasks/TASK-007.md#review-007-r3-final-acceptance).
 
@@ -191,6 +193,6 @@ REVIEW-004 returned **CHANGES REQUIRED** after reproducing a spread copy that re
 
 ## Blockers and next task
 
-The TASK-008 production gate is closed. [TASK-009 — Release](ROADMAP.md#7-task-009--release) is next and includes the final README and public setup check. Feature Freeze remains in effect.
+REVIEW-009-A found no release preparation blockers. [TASK-009-B — Deployment](tasks/TASK-009.md#task-009-b--deployment) is next and awaits separate authorization to publish. Feature Freeze remains in effect.
 
 Physical touch and pen, physical iPhone Safari, native tab blur during chart capture in Firefox and WebKit, assistive technology announcements, full accessibility conformance, long-running memory profiling, and alternative pane layouts remain **NOT VERIFIED**. The [QA report](qa/QA-REPORT.md#not-verified) records the coverage limits.

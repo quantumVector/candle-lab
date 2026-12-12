@@ -1,8 +1,18 @@
 import type { Metadata } from "next";
 import { SpikeEditor } from "@/features/interactive-candle-spike/spike-editor";
 
+const title = "Candlestick Technical Spike | CandleLab";
+const description = "Try CandleLab's technical prototype for dragging and editing a candlestick on a synthetic chart.";
+
 export const metadata: Metadata = {
-  title: "Candlestick Technical Spike | CandleLab",
+  title,
+  description,
+  openGraph: {
+    type: "website",
+    siteName: "CandleLab",
+    title,
+    description,
+  },
 };
 
 export default function SpikePage() {
